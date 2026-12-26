@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom – V5</title>
+<title>Animal Kingdom V.0.5.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -208,8 +208,9 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
   pointer-events:auto; flex-wrap:nowrap; max-width:96vw; overflow-x:auto;
 }
 #subBar.open{display:flex;}
+button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{touch-action:manipulation;}
 #subBar button{
-  flex:0 0 auto; min-width:64px; min-height:48px;
+  flex:0 0 auto; min-width:74px; min-height:48px;
   border:1px solid rgba(255,255,255,0.22); border-radius:10px;
   background:#334155; color:#fff; padding:4px 6px;
   font-size:10px; line-height:1.25; font-weight:600; font-family:inherit;
@@ -465,7 +466,7 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
 
 <script>
 window.AK_DATA = {
-  version: "0.5.0",
+  version: "0.5.1",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -484,10 +485,10 @@ window.AK_DATA = {
       cons: "เลือดน้อย (-20%) ต้องหลีกเลี่ยงการแลกหมัดตรงๆ"
     },
     capybara: {
-      name: "คาปิบารา", emoji: "🦫", hp: 1.15, sp: 0.95, dm: 0.95, reg: 1.5, crit: 0.0, nightVision: false, favWeather: "rain",
-      ability: "เริ่มต้นที่ริมน้ำเท่านั้น • ฟื้นเลือด 1.5 HP/วิ",
+      name: "คาปิบารา", emoji: "🦫", hp: 1.15, sp: 0.95, dm: 0.95, reg: 1.5, crit: 0.0, nightVision: false, favWeather: "rain", walkInWater: true,
+      ability: "เดินในน้ำได้ (ไม่ช้า/ไม่โดนน้ำพัด) • เริ่มต้นที่ริมน้ำ • ฟื้นเลือด 1.5 HP/วิ",
       traits: "เลือด +15% • ชอบฝนตก • นักเวทย์ทำให้ศัตรูเปียก (ลดดาเมจ 3%)",
-      pros: "สมดุล อึดกว่าเผ่าเร็วและเข้าถึงแม่น้ำ/สะพานได้ไว",
+      pros: "ข้ามแม่น้ำได้อิสระโดยไม่ต้องรอสะพาน อึดและสมดุล",
       cons: "โจมตีเบาลงเล็กน้อย (-5%) และมองเห็นกลางคืนจำกัด"
     },
     bird: {
@@ -501,18 +502,18 @@ window.AK_DATA = {
   king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 10, soloBuffMult: 2 },
   units: {
     worker: { name: "คนงาน",   emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 0,  rg: 0,  cd: 0,   r: 6 },
-    scout:  { name: "สอดแนม",  emoji: "🦅", hp: 25,   sp: 78,  cost: { f: 25, w: 15 },     t: 3, slot: 1, civ: true,  dmg: 0,  rg: 0,  cd: 0,   r: 6 },
-    sword:  { name: "ทหาร",    emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 24, cd: 0.8, r: 7 },
-    archer: { name: "นักธนู",  emoji: "🏹", hp: 35,   sp: 58,  cost: { f: 30, w: 40 },     t: 5, slot: 3, civ: false, dmg: 6,  rg: 95, cd: 1.0, r: 6 },
-    cav:    { name: "ม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 26, cd: 0.9, r: 8 },
+    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 25,   sp: 78,  cost: { f: 25, w: 15 },     t: 3, slot: 1, civ: true,  dmg: 0,  rg: 0,  cd: 0,   r: 6 },
+    sword:  { name: "ทหารดาบ",     emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 24, cd: 0.8, r: 7 },
+    archer: { name: "นักธนู",      emoji: "🏹", hp: 35,   sp: 58,  cost: { f: 30, w: 40 },     t: 5, slot: 3, civ: false, dmg: 6,  rg: 95, cd: 1.0, r: 6 },
+    cav:    { name: "ทหารม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 26, cd: 0.9, r: 8 },
     mage:   { name: "นักเวทย์", emoji: "🪄", hp: 52.5, sp: 58,  cost: { f: 40, w: 30, v: 15 }, t: 6, slot: 3, civ: false, dmg: 6,  rg: 85, cd: 1.1, r: 6 }
   },
   buildings: {
     tc:       { name: "ราชวัง",     emoji: "🏛", hp: 900, sz: 50, cost: {},                   bt: 5, kind: "tc",     cap: 0 },
     house:    { name: "บ้าน",       emoji: "🏠", hp: 300, sz: 36, cost: { w: 50 },            bt: 6, kind: "civ",    cap: 20 },
-    barracks: { name: "ค่าย",       emoji: "🏰", hp: 500, sz: 42, cost: { w: 80, s: 40 },     bt: 8, kind: "mil",    cap: 15 },
-    tower:    { name: "หอ",         emoji: "🗼", hp: 400, sz: 26, cost: { w: 70, s: 60 },     bt: 7, kind: "tower",  cap: 0 },
-    store:    { name: "เสบียง",     emoji: "📦", hp: 350, sz: 24, cost: { w: 50 },            bt: 5, kind: "store",  cap: 0 },
+    barracks: { name: "ค่ายทหาร",   emoji: "🏰", hp: 500, sz: 42, cost: { w: 80, s: 40 },     bt: 8, kind: "mil",    cap: 15 },
+    tower:    { name: "หอคอย",     emoji: "🗼", hp: 400, sz: 26, cost: { w: 70, s: 60 },     bt: 7, kind: "tower",  cap: 0 },
+    store:    { name: "คลังเสบียง", emoji: "📦", hp: 350, sz: 24, cost: { w: 50 },            bt: 5, kind: "store",  cap: 0 },
     bridge:   { name: "สะพาน",     emoji: "🌉", hp: 300, sz: 30, cost: { w: 60, s: 30 },     bt: 8, kind: "bridge", cap: 0 },
     altar:    { name: "แท่นบูชา",   emoji: "⛩", hp: 450, sz: 32, cost: { w: 60, s: 80 },     bt: 7, kind: "altar",  cap: 0 },
     buff:     { name: "แท่นบัพ",    emoji: "🔮", hp: 400, sz: 30, cost: { w: 70, s: 50 },     bt: 6, kind: "buff",   cap: 0 },
@@ -937,7 +938,8 @@ var AKRules = (() => {
     rps(a, t) { const r = this.D.combat.rps[a.k]; return r && r[t.k] || 1; }
     mv(u, tx, ty, sp, dt, stop) {
       const { S, T } = this, tr = this.D.terrain, env = this.D.environment;
-      const wet = T.wetAt(u.x, u.y);
+      const canSwim = !!this.D.tribes[S.s[u.side].tribe].walkInWater;
+      const wet = !canSwim && T.wetAt(u.x, u.y);
       if (wet) sp *= tr.waterSpeedFactor;
       if (S.weather === "rain") sp *= env.rainSpeedFactor;
       if (S.weather === "wind") sp *= env.windSpeedFactor;
@@ -945,7 +947,7 @@ var AKRules = (() => {
       if (u.kingBuff) sp *= this.D.king.soloBuffMult;
       const dx0 = tx - u.x, dy0 = ty - u.y, d0 = hypot(dx0, dy0);
       if (d0 <= stop + 0.5) return true;
-      if (!T.clear(u.x, u.y, tx, ty)) {
+      if (!canSwim && !T.clear(u.x, u.y, tx, ty)) {
         const key = (tx / T.CS | 0) + "," + (ty / T.CS | 0) + "," + T.pv + (wet ? "," + (S.t * 2 | 0) : "");
         if (u.pk !== key && S.pb < tr.pathBudgetPerTick) { S.pb++; u.pk = key; u.pa = T.findPath(u.x, u.y, tx, ty); }
         const pa = u.pa; if (!pa) return false;
@@ -1487,7 +1489,7 @@ var AKRules = (() => {
       if (u.lv !== u.alv) { const nm = (u.k === "king" ? D.king.hp : D.units[u.k].hp) * tb.hp * (1 + L.unitHpPerLevel * (u.lv - 1)); u.hp += nm - u.mh; u.mh = nm; u.alv = u.lv; }
       const regRate = tb.reg * (u.godT > 0 ? 2 : 1);
       if (regRate && u.hp > 0 && u.hp < u.mh && S.t - u.ht > C.regenIdleSeconds) u.hp = Math.min(u.mh, u.hp + regRate * dt);
-      if (u.tw === null && T.wetAt(u.x, u.y)) {
+      if (u.tw === null && !tb.walkInWater && T.wetAt(u.x, u.y)) {
         const rd = T.rdir(u.x, u.y);
         u.x = Math.max(5, Math.min(W - 5, u.x + rd[0] * tr.currentSpeed * dt)); u.y = Math.max(5, Math.min(H - 5, u.y + rd[1] * tr.currentSpeed * dt));
         if (u.side === 0 && !S.warned) { S.warned = true; this.say("WARN_WATER"); }
@@ -1869,19 +1871,19 @@ $('barHandle').onclick = () => setBarCollapsed(false);
 const CATS = {
   build: [
     ['b', 'house',    '🏠', 'บ้าน'],
-    ['b', 'barracks', '🏰', 'ค่าย'],
-    ['b', 'tower',    '🗼', 'หอ'],
-    ['b', 'store',    '📦', 'เสบียง'],
+    ['b', 'barracks', '🏰', 'ค่ายทหาร'],
+    ['b', 'tower',    '🗼', 'หอคอย'],
+    ['b', 'store',    '📦', 'คลังเสบียง'],
     ['b', 'bridge',   '🌉', 'สะพาน'],
     ['b', 'altar',    '⛩', 'แท่นบูชา'],
     ['b', 'buff',     '🔮', 'แท่นบัพ']
   ],
   unit: [
     ['t', 'worker', '👷', 'คนงาน'],
-    ['t', 'sword',  '🗡', 'ทหาร'],
+    ['t', 'sword',  '🗡', 'ทหารดาบ'],
     ['t', 'archer', '🏹', 'นักธนู'],
-    ['t', 'scout',  '🦅', 'สอดแนม'],
-    ['t', 'cav',    '🐎', 'ม้า'],
+    ['t', 'scout',  '🦅', 'หน่วยสอดแนม'],
+    ['t', 'cav',    '🐎', 'ทหารม้า'],
     ['t', 'mage',   '🪄', 'นักเวทย์']
   ],
   item: [
@@ -1971,7 +1973,22 @@ $('btnStartGame').onclick = () => { SND.init(); initGame(SELECTED_TRIBE); };
 $('rs').onclick = () => {
   $('ov').style.display = 'none';
   if (S) S.over = true;
-  setGameUI(false);
+  // Safari / iOS double-tap zoom & page pinch-zoom guards
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+let _lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || (t.closest && t.closest('.tribe-card')))) return;
+  const now = Date.now();
+  if (now - _lastTouchEnd <= 350) {
+    e.preventDefault();
+  }
+  _lastTouchEnd = now;
+}, { passive: false });
+
+setGameUI(false);
   $('st1').style.display = 'flex';
 };
 
@@ -2405,6 +2422,21 @@ function loop(t) {
   if (S) draw();
   requestAnimationFrame(loop);
 }
+
+// Safari / iOS double-tap zoom & page pinch-zoom guards
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+let _lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || (t.closest && t.closest('.tribe-card')))) return;
+  const now = Date.now();
+  if (now - _lastTouchEnd <= 350) {
+    e.preventDefault();
+  }
+  _lastTouchEnd = now;
+}, { passive: false });
 
 setGameUI(false);
 size();
