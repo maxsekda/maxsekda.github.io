@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.6.2</title>
+<title>Animal Kingdom v0.6.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -467,7 +467,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <script>
 window.AK_DATA = {
-  version: "0.6.2",
+  version: "0.6.3",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -502,8 +502,8 @@ window.AK_DATA = {
   },
   king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 10, soloBuffMult: 2, soloBuffDuration: 30, soloBuildStay: 10, dmg: 10, rg: 26, cd: 0.85 },
   units: {
-    worker: { name: "คนงาน",   emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 0,  rg: 0,  cd: 0,   r: 6 },
-    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 25,   sp: 78,  cost: { f: 25, w: 15 },     t: 3, slot: 1, civ: true,  dmg: 0,  rg: 0,  cd: 0,   r: 6 },
+    worker: { name: "คนงาน",       emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 2,  rg: 20, cd: 1.0, r: 6 },
+    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 35,   sp: 82,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 4,  rg: 24, cd: 0.9, r: 6 },
     sword:  { name: "ทหารดาบ",     emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 24, cd: 0.8, r: 7 },
     archer: { name: "นักธนู",      emoji: "🏹", hp: 35,   sp: 58,  cost: { f: 30, w: 40 },     t: 5, slot: 3, civ: false, dmg: 6,  rg: 95, cd: 1.0, r: 6 },
     cav:    { name: "ทหารม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 26, cd: 0.9, r: 8 },
@@ -839,7 +839,8 @@ var AKRules = (() => {
           tribe,
           res: { f: D.startResources.f, w: D.startResources.w, s: D.startResources.s, v: 0, a: 0 },
           mode: "def", up,
-          qYellow: 0, qRed: 0, yellowDone: false, redDone: false, godReady: false
+          qYellow: 0, qRed: 0, yellowDone: false, redDone: false, godReady: false,
+          blessing: null, blessingT: 0
         };
       };
       this.S = {
@@ -964,6 +965,7 @@ var AKRules = (() => {
       if (S.weather === "rain") sp *= env.rainSpeedFactor;
       if (S.weather === "wind") sp *= env.windSpeedFactor;
       if (u.slowT > 0) sp *= Math.max(0.4, 1 - u.slowPct);
+      if (S.s[u.side].blessing === "speed") sp *= 1.3;
       if (u.kingBuff) sp *= this.D.king.soloBuffMult;
       const dx0 = tx - u.x, dy0 = ty - u.y, d0 = hypot(dx0, dy0);
       if (d0 <= stop + 0.5) return true;
@@ -1074,8 +1076,15 @@ var AKRules = (() => {
       if (type === "yellow" && !s.yellowDone) {
         s.qYellow = Math.min(Q.yellowTarget, s.qYellow + amt);
         if (s.qYellow >= Q.yellowTarget) {
-          s.yellowDone = true; s.res.f += 80; s.res.w += 80; s.res.s += 50;
-          if (side === 0) { this.say("QUEST_YELLOW_OK"); this.snd("built"); }
+          s.yellowDone = true;
+          const opts = ["gather", "dmg", "speed", "hp"];
+          s.blessing = opts[(this.rng.next() * opts.length) | 0];
+          s.blessingT = 45;
+          if (side === 0) {
+            this.ev({ k: "flash" });
+            this.say("QUEST_YELLOW_BLESS_" + s.blessing.toUpperCase());
+            this.snd("built");
+          }
         }
       } else if (type === "red" && !s.redDone) {
         s.qRed = Math.min(Q.redTarget, s.qRed + amt);
@@ -1089,6 +1098,20 @@ var AKRules = (() => {
       const { S, D, T } = this; if (S.over) return;
       const W = D.world.W, H = D.world.H, L = D.levels, C = D.combat, E = D.economy, tr = D.terrain, env = D.environment;
       S.t += dt; S.pb = 0;
+      // นับเวลาพรเควสเหลือง — รีเซ็ตเควสเมื่อพรหมดเท่านั้น
+      for (let i = 0; i < 2; i++) {
+        const s = S.s[i];
+        if (s.blessingT > 0) {
+          s.blessingT = Math.max(0, s.blessingT - dt);
+          if (s.blessing === "hp") {
+            for (const u of S.u) if (u.side === i && u.hp > 0 && u.hp < u.mh) u.hp = Math.min(u.mh, u.hp + 3 * dt);
+          }
+          if (s.blessingT === 0) {
+            s.blessing = null; s.qYellow = 0; s.yellowDone = false;
+            if (i === 0) this.say("BLESSING_END");
+          }
+        }
+      }
       T.updBridges(S.b.filter(b => b.k === "bridge" && b.done)); S.pv = T.pv;
       S.isNight = ((S.t / env.dayNightPeriod) | 0) % 2 === 1;
 
@@ -1547,6 +1570,7 @@ var AKRules = (() => {
       let dm = K.dmg * tb.dm * tribeBuff * (1 + L.weaponPerLevel * sd.up.weapon) * (1 + L.unitDmgPerLevel * ((u.lv || 1) - 1)) * cr * r;
       if (u.k === "mage" && S.weather !== "clear" && S.weather !== tb.favWeather) dm *= 0.5;
       if (u.wetT > 0) dm *= 0.97;
+      if (sd.blessing === "dmg") dm *= 1.35;
       if (u.k === "archer" && tgt.markT > 0) dm *= (1 + 0.03 * (tgt.markStacks || 1));
       const arm = ("side" in tgt && S.s[tgt.side]) ? S.s[tgt.side].up.armor : 0;
       const finalDm = dm * (1 - L.armorPerLevel * arm);
@@ -1723,7 +1747,14 @@ var AKRules = (() => {
       }
       const K = Ku;
       if (u.k === "worker") { this.runWorker(u, dt, sd, home, sp, E, L); return; }
-      if (u.k === "scout") { if (u.dest && this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive)) u.dest = null; return; }
+      if (u.k === "scout") {
+        if (u.dest) { if (this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive)) u.dest = null; return; }
+        const [es, ds] = this.near(S.u, u.x, u.y, o => o.side !== u.side && (u.side === 0 ? o.visibleTo[0] : true));
+        if (es && ds < 90) {
+          if (this.mv(u, es.x, es.y, sp, dt, K.rg) && u.cd === 0) this.strike(u, es, K, tb, sd, L, C);
+        }
+        return;
+      }
       if (u.dest) { if (this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive)) u.dest = null; return; }
       if (u.twp !== null) {
         const b = this.bM.get(u.twp);
@@ -1776,20 +1807,43 @@ var AKRules = (() => {
         else if (sd.mode === "atk") {
           const [eb] = this.near(S.b, u.x, u.y, o => o.side !== u.side), t2 = eb || eu;
           if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+          else {
+            // ยังไม่เห็นศัตรู -> เดินมุ่งหน้าสำรวจฝั่งฐานศัตรู ไม่ยืนเฉยๆ
+            const fallback = (u.side === 0 && S.startPts[1]) ? S.startPts[1] : (S.startPts[0] || [W / 2, H / 2]);
+            this.mv(u, fallback[0] + (u.id % 5 - 2) * 28, fallback[1] + (u.id % 3 - 1) * 28, sp, dt, 40);
+            return;
+          }
         }
       }
       if (tgt) { if (this.mv(u, tgt.x, tgt.y, sp, dt, stop) && u.cd === 0) this.strike(u, tgt, K, tb, sd, L, C); }
-      else if (home) {
-        const sx = home.x < W / 2 ? 1 : -1, sy = home.y > H / 2 ? -1 : 1;
-        this.mv(u, home.x + sx * 85 + (u.id % 5 - 2) * 10, home.y + sy * 65 + (u.id % 3 - 1) * 10, sp, dt, 6);
+      else {
+        // ไม่มีเป้าหมาย -> แยกกันไปประจำการตามป้อม/หอคอยและฐานหลักแบบเฉลี่ยเท่าๆ กัน
+        const posts = S.b.filter(b => b.side === u.side && b.done && (b.k === "tower" || b.k === "tc"));
+        const p = posts.length ? posts[u.id % posts.length] : home;
+        if (p) {
+          const ang = ((u.id * 1.618) % 1) * Math.PI * 2;
+          const rad = p.k === "tower" ? 48 : 85;
+          this.mv(u, p.x + cos(ang) * rad, p.y + sin(ang) * rad, sp, dt, 8);
+        }
       }
     }
     runWorker(u, dt, sd, home, sp, E, L) {
       const { S, D, T } = this;
-      // ประชาชน AI หวงชีวิต: หนีทันทีเมื่อศัตรูเข้าใกล้ (< 260px)
+      // คนงาน AI หวงชีวิต: หนีเมื่อศัตรูเข้าใกล้ (< 260px)
       if (u.side === 1) {
         const [foe, fd] = this.near(S.u, u.x, u.y, o => o.side === 0);
         if (foe && fd < 260) { u.fl = 2.5; }
+      }
+      // คนงานโจมตีได้เฉพาะเมื่อถูกตีก่อน (ตอบโต้ผู้โจมตีถ้ายังอยู่ใกล้)
+      if (u.by !== null) {
+        const att = this.uM.get(u.by);
+        if (att && att.hp > 0 && hypot(att.x - u.x, att.y - u.y) < 110) {
+          const Kw = D.units.worker;
+          if (this.mv(u, att.x, att.y, sp, dt, Kw.rg) && u.cd === 0) {
+            this.strike(u, att, Kw, D.tribes[sd.tribe], sd, L, D.combat);
+          }
+          return;
+        } else { u.by = null; }
       }
       const [dp0] = this.near(S.b, u.x, u.y, o => o.side === u.side && o.done && (o.k === "tc" || o.k === "store"));
       const dp = dp0 || home;
@@ -1830,7 +1884,8 @@ var AKRules = (() => {
         n = u.an !== null ? S.n[u.an] : null;
       }
       if (n && n.g > 0 && this.mv(u, n.x, n.y, sp, dt, E.gatherReach)) {
-        n.dig += dt * (1 + L.workerDigPerLevel * ((u.lv || 1) - 1));
+        const blessG = sd.blessing === "gather" ? 1.5 : 1;
+        n.dig += dt * (1 + L.workerDigPerLevel * ((u.lv || 1) - 1)) * blessG;
         u.gt = n.dig; u.tl = n.t; n.digBySide = u.side;
         // ให้เห็นทรัพยากรสั่นเฉพาะเมื่อฝั่งเราเองเป็นคนเก็บเท่านั้น
         if (u.side === 0) n.hitPlayer = S.t + 0.25;
@@ -1850,7 +1905,7 @@ var AKRules = (() => {
 const DATA = window.AK_DATA, Rules = window.AKRules;
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
 let S = null, sim = null, cam = { x: 0, y: 0 }, dpr = 1, ui = { sel: [] }, MS = 0;
-const V = { ft: [], msg: '', msgT: 0, al: null, nightA: 0, buffKey: '' };
+const V = { ft: [], msg: '', msgT: 0, al: null, nightA: 0, buffKey: '', flashT: 0 };
 const W = DATA.world.W, H = DATA.world.H, TICK = DATA.world.tick;
 const RI = { f: '🍖', w: '🪵', s: '🪨', v: '💎', a: '🌸' }, NI = { w: '🌲', s: '🪨', f: '🍓', a: '🌸' };
 const QE = { worker: '👷', scout: '🦅', sword: '🗡', archer: '🏹', cav: '🐎', mage: '🪄' };
@@ -2138,8 +2193,8 @@ bindMovable($('btnSel'), () => {
 $('btnCatBuild').onclick = () => { if (!EDIT_LAYOUT) toggleCat('build'); };
 $('btnCatUnit').onclick  = () => { if (!EDIT_LAYOUT) toggleCat('unit'); };
 $('btnCatItem').onclick  = () => { if (!EDIT_LAYOUT) toggleCat('item'); };
-bindMovable($('btnModeDef'), () => { if (S && !S.over) issue({ type: 'mode', side: 0, m: 'def' }); });
-bindMovable($('btnModeAtk'), () => { if (S && !S.over) issue({ type: 'mode', side: 0, m: 'atk' }); });
+bindMovable($('btnModeDef'), () => { if (S && !S.over) issue({ type: 'mode', side: 0, m: S.s[0].mode === 'def' ? 'idle' : 'def' }); });
+bindMovable($('btnModeAtk'), () => { if (S && !S.over) issue({ type: 'mode', side: 0, m: S.s[0].mode === 'atk' ? 'idle' : 'atk' }); });
 
 // START FLOW: PAGE 1 -> PAGE 2 (double tap tribe for details)
 $('btnConfirmName').onclick = () => {
@@ -2183,22 +2238,7 @@ $('btnStartGame').onclick = () => { SND.init(); initGame(SELECTED_TRIBE); };
 $('rs').onclick = () => {
   $('ov').style.display = 'none';
   if (S) S.over = true;
-  // Safari / iOS double-tap zoom & page pinch-zoom guards
-document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
-document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
-document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
-let _lastTouchEnd = 0;
-document.addEventListener('touchend', e => {
-  const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || (t.closest && t.closest('button, .icon-btn, #subBar, #catBar, .moveable, .tribe-card')))) return;
-  const now = Date.now();
-  if (now - _lastTouchEnd <= 350) {
-    e.preventDefault();
-  }
-  _lastTouchEnd = now;
-}, { passive: false });
-
-setGameUI(false);
+  setGameUI(false);
   $('st1').style.display = 'flex';
 };
 
@@ -2218,6 +2258,11 @@ const STR = {
   KING_REBUILT_OK: '🏰 สร้างปราสาทใหม่ (Lv1) สำเร็จ! ปราสาทเก่าหายและบัพเผ่าถูกรีเซ็ต',
   RALLY_OK: '📣 รวมพลฉุกเฉิน! ทหารกำลังกลับฐาน',
   QUEST_YELLOW_OK: '📜 เควสสีเหลืองสำเร็จ!', QUEST_RED_OK: '⛩ เควสแดงครบ! ไปที่แท่นบูชาเพื่ออัญเชิญเทพ',
+  QUEST_YELLOW_BLESS_GATHER: '✨ ได้รับพร! ⛏ ขุดไว +50% (45 วิ)',
+  QUEST_YELLOW_BLESS_DMG: '✨ ได้รับพร! ⚔ โจมตีแรงขึ้น +35% (45 วิ)',
+  QUEST_YELLOW_BLESS_SPEED: '✨ ได้รับพร! ⚡ วิ่งไวขึ้น +30% (45 วิ)',
+  QUEST_YELLOW_BLESS_HP: '✨ ได้รับพร! ❤️ ฟื้นเลือดต่อเนื่อง (45 วิ)',
+  BLESSING_END: 'พรเควสเหลืองหมดแล้ว — เริ่มทำเควสใหม่ได้!',
   GOD_NOT_READY: 'ต้องทำเควสแดงให้ครบ 3 ครั้งก่อน', GOD_NO_UNIT: 'ลากทหารเข้ามาใกล้แท่นบูชาก่อน', GOD_OK: '⛩ อัญเชิญเทพสำเร็จ!',
   WEATHER_RAIN: '⛈️ ฝนตกหนัก! ความเร็วลดลง', WEATHER_FOG: '🌫️ หมอกลงจัด! ทัศนวิสัยลดลง',
   WEATHER_WIND: '💨 ลมแรง!', WEATHER_STORM: '⚡️ ฟ้าแลบสายฟ้า! ระวังฟ้าผ่า', WEATHER_TORNADO: '🌪️ ทอร์นาโดปรากฏแล้ว!'
@@ -2234,6 +2279,7 @@ function issue(c) {
 function handle(evs) {
   for (const e of evs) {
     if (e.k === 'snd') snd(e.n);
+    else if (e.k === 'flash') V.flashT = 0.75;
     else if (e.k === 'ft') ft(e.x, e.y, e.txt, e.col);
     else if (e.k === 'say') { const t = STR[e.key]; say(typeof t === 'function' ? t(e.arg) : (t || e.key), e.err); }
     else if (e.k === 'alert') { V.al = { x: e.x, y: e.y, t: S.t }; if (e.loud) say('⚠ ฐานถูกโจมตี! (ดูจุดแดงบนมินิแมพ)'); }
@@ -2383,10 +2429,37 @@ function draw() {
   }
   if (ui.build && ui.mx != null) { g.globalAlpha = 0.55; E(DATA.buildings[ui.build].emoji, ui.mx, ui.my, DATA.buildings[ui.build].sz * 1.5); g.globalAlpha = 1; }
 
-  // เวลากลางคืนต้องมืดครอบคลุมทั้งหน้าจอ/ทั้งแมพ
+  // เวลากลางคืนต้องมืดครอบคลุมทั้งแมพ แต่เจาะวงสว่างรอบหน่วยสอดแนม & หอคอย
   g.setTransform(1, 0, 0, 1, 0, 0);
-  V.nightA += ((S.isNight ? 0.42 : 0) - V.nightA) * 0.05;
-  if (V.nightA > 0.005) { g.fillStyle = `rgba(6,12,28,${V.nightA.toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height); }
+  V.nightA += ((S.isNight ? 0.44 : 0) - V.nightA) * 0.05;
+  if (V.nightA > 0.005) {
+    if (!window._nmCanvas) window._nmCanvas = document.createElement('canvas');
+    const nm = window._nmCanvas;
+    if (nm.width !== cv.width || nm.height !== cv.height) { nm.width = cv.width; nm.height = cv.height; }
+    const ng = nm.getContext('2d');
+    ng.globalCompositeOperation = 'source-over';
+    ng.clearRect(0, 0, nm.width, nm.height);
+    ng.fillStyle = `rgba(6,12,28,${V.nightA.toFixed(3)})`;
+    ng.fillRect(0, 0, nm.width, nm.height);
+    ng.globalCompositeOperation = 'destination-out';
+    for (const u of S.u) if (u.side === 0 && u.k === 'scout') {
+      const sx = (u.x - cam.x) * z, sy = (u.y - cam.y) * z, sr = 210 * z;
+      const gr = ng.createRadialGradient(sx, sy, sr * 0.25, sx, sy, sr);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ng.fillStyle = gr; ng.beginPath(); ng.arc(sx, sy, sr, 0, 7); ng.fill();
+    }
+    for (const b of S.b) if (b.side === 0 && b.done && (b.k === 'tower' || b.k === 'tc')) {
+      const sx = (b.x - cam.x) * z, sy = (b.y - cam.y) * z, sr = (b.k === 'tower' ? 160 : 140) * z;
+      const gr = ng.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr);
+      gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ng.fillStyle = gr; ng.beginPath(); ng.arc(sx, sy, sr, 0, 7); ng.fill();
+    }
+    g.drawImage(nm, 0, 0);
+  }
+  if (V.flashT > 0) {
+    g.fillStyle = `rgba(254,240,138,${(V.flashT * 0.6).toFixed(3)})`;
+    g.fillRect(0, 0, cv.width, cv.height);
+  }
   if (S.weather === 'fog') { g.fillStyle = 'rgba(215,225,232,0.30)'; g.fillRect(0, 0, cv.width, cv.height); }
   if (S.weather === 'rain' || S.weather === 'storm') {
     g.strokeStyle = 'rgba(180,220,255,0.40)'; g.lineWidth = 1.6; g.beginPath();
@@ -2439,8 +2512,11 @@ function draw() {
   $('sWorker').textContent = `👷 ${uc}/${cc}`;
   $('sArmy').textContent   = `⚔️ ${um}/${cm}`;
 
-  $('qYellowCard').textContent = `📜 เควสเหลือง: ${sd0.qYellow}/${DATA.quests.yellowTarget} ${sd0.yellowDone ? '✅' : ''}`;
-  $('qRedCard').textContent    = `⛩ เควสแดง: ${sd0.qRed}/${DATA.quests.redTarget} ${sd0.redDone ? '✅ พร้อมอัญเชิญ' : ''}`;
+  const bTxt = { gather: '⛏ขุดไว', dmg: '⚔ตีแรง', speed: '⚡วิ่งไว', hp: '❤️ฟื้นเลือด' };
+  $('qYellowCard').textContent = sd0.blessingT > 0
+    ? `✨ พร${bTxt[sd0.blessing]}: ${Math.ceil(sd0.blessingT)} วิ`
+    : `📜 เควสเหลือง: ${sd0.qYellow}/${DATA.quests.yellowTarget} (ไม้/มอน)`;
+  $('qRedCard').textContent    = `⛩ เควสแดง: ${sd0.qRed}/${DATA.quests.redTarget} ${sd0.redDone ? '✅ อัญเชิญ' : '(มอน)'}`;
   const dnRem = Math.ceil(DATA.environment.dayNightPeriod - (S.t % DATA.environment.dayNightPeriod));
   const dnMin = (dnRem / 60) | 0, dnSec = String(dnRem % 60).padStart(2, '0');
   $('dnBadge').textContent = (S.isNight ? 'กลางคืน 🌙 ' : 'กลางวัน ☀️ ') + `${dnMin}:${dnSec} N`;
@@ -2662,6 +2738,7 @@ function loop(t) {
   const fdt = Math.min(0.1, (t - last) / 1000); last = t;
   if (S && !S.over && !PZ) { acc += fdt; while (acc >= TICK) { sim.step(TICK); acc -= TICK; handle(sim.drain()); } }
   V.msgT = Math.max(0, V.msgT - fdt);
+  V.flashT = Math.max(0, V.flashT - fdt);
   for (const f of V.ft) { f.t += fdt; f.y -= 16 * fdt; }
   V.ft = V.ft.filter(f => f.t < 0.9);
   if (S) draw();
