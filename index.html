@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.6.1</title>
+<title>Animal Kingdom v0.6.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -450,6 +450,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 <div id="barHandle">▲ เปิดเมนู</div>
 
 <div id="selInfo"><span id="selTxt"></span><button id="selClr">✕ ยกเลิก</button></div>
+<button id="btnRebuildCastle" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(138px + env(safe-area-inset-bottom,0px));z-index:16;border:2px solid #fde047;border-radius:14px;background:#16a34a;color:#fff;padding:12px 22px;font-size:16px;font-weight:700;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,0.45);cursor:pointer;touch-action:manipulation">🏛 สร้างปราสาทใหม่</button>
 <div id="bp">
   <div id="bpTop">
     <div>
@@ -466,7 +467,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <script>
 window.AK_DATA = {
-  version: "0.6.1",
+  version: "0.6.2",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -602,9 +603,9 @@ window.AK_DATA = {
   },
   alerts: { radius: 380, hitWindow: 2, cooldown: 12 },
   mapgen: {
-    corners: [[220, 1730], [2780, 220], [220, 220], [2780, 1730]],
+    corners: [[460, 1480], [2540, 460], [460, 460], [2540, 1480]],
     pairs: [[0, 1], [2, 3]],
-    cornerJitter: 80, midJitter: 200, baseMargin: 180, minBaseDistance: 1200, riverRotation: 0.9, riverStep: 720,
+    cornerJitter: 60, midJitter: 180, baseMargin: 380, minBaseDistance: 1200, riverRotation: 0.9, riverStep: 720,
     riverRange: 3600, riverWobblePeriod: 900, riverWobbleMin: 120, riverWobbleRange: 180,
     starterNodeOffsetX: 110, starterNodeOffsetStepX: 20, starterNodeOffsetY: 60, starterNodeOffsetStepY: 45,
     baseClusters: 3, baseClusterDist: 300, baseClusterSpread: 0.8, baseClusterNodes: 5,
@@ -816,7 +817,7 @@ var AKRules = (() => {
         lv: hb !== null && this.bM.has(hb) ? this.bM.get(hb).lv : 1, alv: 1,
         dest: null, task: null, dep: null, atk: null, job: null, tw: null, twp: null, an: null, by: null,
         fl: 0, ht: -99, gt: 0, tl: "", tx: 0, ty: 0, mvT: -9, pa: null, pk: null,
-        soloT: 0, kingBuff: false, kingBuffT: 0, godT: 0, slowT: 0, slowPct: 0, wetT: 0, markT: 0, markStacks: 0,
+        soloT: 0, kingBuff: false, kingBuffT: 0, kingBuffUsed: false, godT: 0, slowT: 0, slowPct: 0, wetT: 0, markT: 0, markStacks: 0,
         visibleTo: [side === 0, side === 1]
       };
       S.u.push(u); this.uM.set(id, u); return u;
@@ -1305,6 +1306,26 @@ var AKRules = (() => {
           let free = D.combat.towerMaxGarrison - b.gar.length - S.u.filter(o => o.twp === b.id).length, skip = false;
           for (const id of c.ids) { const u = this.uM.get(id); if (!u) continue; if (u.k !== "archer") { skip = true; continue; } if (free > 0) { u.twp = b.id; u.tw = null; u.dest = null; u.task = u.dep = null; u.atk = null; free--; } }
           if (c.side === 0 && skip) this.say("GAR_ARCHER_ONLY", true); else if (c.side === 0 && free <= 0) this.say("GAR_FULL", true);
+        } else if (c.type === "rebuildCastle") {
+          const mk = S.relocMark[c.side];
+          const k = this.kingOf(c.side);
+          if (!mk || mk.phase !== "ready" || !k) continue;
+          const newTc = this.addB(c.side, "tc", mk.x, mk.y, true);
+          newTc.lv = 1;
+          const oldTcs = S.b.filter(o => o.side === c.side && o.k === "tc" && o.id !== newTc.id);
+          for (const old of oldTcs) {
+            for (const uu of S.u) {
+              if (uu.atk && uu.atk.k === "bld" && uu.atk.id === old.id) uu.atk = null;
+              if (uu.dep === old.id) uu.dep = null;
+              if (uu.hb === old.id) uu.hb = newTc.id;
+            }
+            old.hp = 0; this.bM.delete(old.id);
+          }
+          S.b = S.b.filter(o => o.hp > 0);
+          for (const uk of Object.keys(S.s[c.side].up)) S.s[c.side].up[uk] = 0;
+          S.relocMark[c.side] = null;
+          S.relocDone[c.side] = true;
+          if (c.side === 0) { this.say("KING_REBUILT_OK"); this.snd("built"); }
         } else if (c.type === "deposit") for (const id of c.ids) { const u = this.uM.get(id); if (u && u.carry && u.k !== "worker" && this.bM.has(c.b)) { u.dep = c.b; u.dest = null; u.task = null; u.atk = null; } }
         else if (c.type === "place") {
           const g = D.mapgen, x = Math.max(80, Math.min(W - 80, c.x)), y = Math.max(80, Math.min(H - 80, c.y));
@@ -1437,6 +1458,24 @@ var AKRules = (() => {
           if (d < bd) { bd = d; best = [x, y]; }
         }
         if (best) issue({ type: "build", side: 1, k: "bridge", x: best[0], y: best[1] });
+      }
+
+      // AI Survival Mindset: "ทหารแลกได้ แต่ราชาและประชาชนคือความอยู่รอดของอาณาจักร"
+      const aiKing = this.kingOf(1);
+      const aiWorkers = mine.filter(u => u.k === "worker");
+      const threatNearHome = S.u.some(e => e.side === 0 && (
+        (aiKing && hypot(e.x - aiKing.x, e.y - aiKing.y) < 300) ||
+        aiWorkers.some(w => hypot(e.x - w.x, e.y - w.y) < 260)
+      ));
+      if (threatNearHome) {
+        if (S.s[1].mode !== "def") issue({ type: "mode", side: 1, m: "def" });
+        if (aiKing) {
+          const [foe] = this.near(S.u, aiKing.x, aiKing.y, o => o.side === 0);
+          if (foe && hypot(foe.x - aiKing.x, foe.y - aiKing.y) < 280) {
+            const dx = aiKing.x - foe.x, dy = aiKing.y - foe.y, dd = hypot(dx, dy) || 1;
+            aiKing.dest = [Math.max(120, Math.min(W - 120, aiKing.x + dx / dd * 180)), Math.max(120, Math.min(H - 120, aiKing.y + dy / dd * 180))];
+          }
+        }
       }
 
       // เช็คความรอบคอบ: ถ้าเลือดเฉลี่ยกองทัพต่ำกว่า 45% ให้ถอยตั้งรับก่อน
@@ -1604,75 +1643,74 @@ var AKRules = (() => {
         }
         if (others === 0) {
           u.soloT += dt;
-          if (!u.kingBuff && u.soloT >= D.king.soloBuffDelay && u.kingBuffT <= 0) {
-            u.kingBuff = true; u.kingBuffT = D.king.soloBuffDuration;
+          // บัพพลัง x2 เหลือคนเดียว 30 วิ ใช้ได้แค่ครั้งเดียวต่อรอบ (รีเซ็ตเมื่อมียูนิตเพิ่ม)
+          if (!u.kingBuff && !u.kingBuffUsed && u.soloT >= D.king.soloBuffDelay) {
+            u.kingBuff = true; u.kingBuffT = D.king.soloBuffDuration; u.kingBuffUsed = true;
             if (u.side === 0) { this.say("KING_SOLO_BUFF"); this.snd("up"); }
           }
           let mk = S.relocMark[u.side];
           if (!mk && !S.relocDone[u.side]) {
+            // สุ่มวงในแผ่นเดียวกัน (ฝั่งเดียวกับราชา ไม่ข้ามแม่น้ำไกลๆ)
             let bestPt = null, bestScore = -1e9;
             const foes = S.u.filter(o => o.side !== u.side);
-            for (let tr = 0; tr < 36; tr++) {
-              const rx = 160 + this.rng.next() * (W - 320), ry = 160 + this.rng.next() * (H - 320);
+            for (let tr = 0; tr < 48; tr++) {
+              const ang = this.rng.next() * Math.PI * 2;
+              const dist = 220 + this.rng.next() * 240;
+              const rx = Math.max(160, Math.min(W - 160, u.x + cos(ang) * dist));
+              const ry = Math.max(160, Math.min(H - 160, u.y + sin(ang) * dist));
               if (T.isWater(rx, ry) || T.riverDist(rx, ry) < 100) continue;
-              if (home && hypot(rx - home.x, ry - home.y) < 380) continue;
+              if (!T.clear(u.x, u.y, rx, ry)) continue; // ต้องอยู่ฝั่งเดียวกัน (ไม่ข้ามแม่น้ำ)
               const minFoe = foes.length ? Math.min(...foes.map(f => hypot(rx - f.x, ry - f.y))) : 999;
               if (minFoe > bestScore) { bestScore = minFoe; bestPt = [rx, ry]; }
             }
-            if (bestPt) {
-              mk = { x: bestPt[0], y: bestPt[1], stayT: 0 };
-              S.relocMark[u.side] = mk;
-              if (u.side === 0) this.say("KING_RELOC_START");
-            }
+            if (!bestPt) bestPt = [Math.max(160, Math.min(W - 160, u.x + 180)), Math.max(160, Math.min(H - 160, u.y))];
+            mk = { x: bestPt[0], y: bestPt[1], phase: "reach", reachLeft: 10, stayT: 0 };
+            S.relocMark[u.side] = mk;
+            if (u.side === 0) this.say("KING_RELOC_START");
           }
           if (mk) {
-            const inCircle = hypot(u.x - mk.x, u.y - mk.y) <= 70;
-            if (inCircle) {
-              mk.stayT = (mk.stayT || 0) + dt;
-              if (mk.stayT >= D.king.soloBuildStay) {
-                // อยู่ในวงครบ 10 วิ -> สร้างปราสาทใหม่ (Lv1) ทันที + ลบปราสาทเก่า + รีเซ็ตบัพเผ่าทั้งหมด
-                const newTc = this.addB(u.side, "tc", mk.x, mk.y, true);
-                newTc.lv = 1;
-                const oldTcs = S.b.filter(o => o.side === u.side && o.k === "tc" && o.id !== newTc.id);
-                for (const old of oldTcs) {
-                  for (const uu of S.u) {
-                    if (uu.atk && uu.atk.k === "bld" && uu.atk.id === old.id) uu.atk = null;
-                    if (uu.dep === old.id) uu.dep = null;
-                    if (uu.hb === old.id) uu.hb = newTc.id;
-                  }
-                  old.hp = 0; this.bM.delete(old.id);
+            const inCircle = hypot(u.x - mk.x, u.y - mk.y) <= 75;
+            if (mk.phase === "reach") {
+              if (inCircle) {
+                mk.phase = "stay"; mk.stayT = 0;
+              } else {
+                mk.reachLeft -= dt;
+                if (mk.reachLeft <= 0 && !S.over) {
+                  // ไปไม่ถึงวงภายใน 10 วินาที = แพ้ทันที
+                  S.over = true; this.snd(u.side === 0 ? "lose" : "win"); this.ev({ k: "over", loser: u.side });
+                  return;
                 }
-                S.b = S.b.filter(o => o.hp > 0);
-                // รีเซ็ตบัพเผ่าทั้งหมด ต้องอัปใหม่
-                for (const uk of Object.keys(S.s[u.side].up)) S.s[u.side].up[uk] = 0;
-                // ให้/ต่ออายุบัพพลัง x2 ชั่วคราว 30 วิ
-                u.kingBuff = true; u.kingBuffT = D.king.soloBuffDuration; u.soloT = 0;
-                S.relocMark[u.side] = null;
-                S.relocDone[u.side] = true;
-                if (u.side === 0) { this.say("KING_REBUILT_OK"); this.snd("built"); }
               }
-            } else {
-              // ฝั่ง AI จะวิ่งไปวงอัตโนมัติพร้อมหลบอันตราย; ผู้เล่นบังคับเองได้ถ้าต้องการ
-              if (u.side === 1) {
-                let tx = mk.x, ty = mk.y;
-                const hazards = [];
-                for (const b of S.b) if (b.side !== u.side && b.k === "bomb") hazards.push([b.x, b.y, 120]);
-                for (const f of S.u) if (f.side !== u.side) hazards.push([f.x, f.y, 150]);
-                for (const m of S.m) if (m.hp / m.mh < 0.25) hazards.push([m.x, m.y, 160]);
-                for (const [hx, hy, hr] of hazards) {
-                  const hd = hypot(u.x - hx, u.y - hy);
-                  if (hd < hr && hd > 1) {
-                    tx = Math.max(80, Math.min(W - 80, tx + (u.x - hx) / hd * 90));
-                    ty = Math.max(80, Math.min(H - 80, ty + (u.y - hy) / hd * 90));
-                  }
+            } else if (mk.phase === "stay") {
+              if (inCircle) {
+                mk.stayT += dt;
+                if (mk.stayT >= D.king.soloBuildStay) {
+                  mk.phase = "ready";
+                  if (u.side === 1) this.cmds.push({ type: "rebuildCastle", side: 1 });
                 }
-                this.mv(u, tx, ty, sp, dt, 20);
               }
+            }
+            // ฝั่ง AI วิ่งไปวงอัตโนมัติพร้อมหลบอันตราย
+            if (u.side === 1 && mk.phase !== "ready" && !inCircle) {
+              let tx = mk.x, ty = mk.y;
+              const hazards = [];
+              for (const b of S.b) if (b.side !== u.side && b.k === "bomb") hazards.push([b.x, b.y, 120]);
+              for (const f of S.u) if (f.side !== u.side) hazards.push([f.x, f.y, 150]);
+              for (const m of S.m) if (m.hp / m.mh < 0.25) hazards.push([m.x, m.y, 160]);
+              for (const [hx, hy, hr] of hazards) {
+                const hd = hypot(u.x - hx, u.y - hy);
+                if (hd < hr && hd > 1) {
+                  tx = Math.max(80, Math.min(W - 80, tx + (u.x - hx) / hd * 90));
+                  ty = Math.max(80, Math.min(H - 80, ty + (u.y - hy) / hd * 90));
+                }
+              }
+              this.mv(u, tx, ty, sp, dt, 20);
             }
             return;
           }
         } else {
           u.soloT = 0;
+          u.kingBuffUsed = false; // รีเซ็ตสิทธิ์บัพ 30 วิเมื่อมียูนิตอื่นกลับมา
           S.relocDone[u.side] = false;
           if (S.relocMark[u.side]) S.relocMark[u.side] = null;
         }
@@ -1748,6 +1786,11 @@ var AKRules = (() => {
     }
     runWorker(u, dt, sd, home, sp, E, L) {
       const { S, D, T } = this;
+      // ประชาชน AI หวงชีวิต: หนีทันทีเมื่อศัตรูเข้าใกล้ (< 260px)
+      if (u.side === 1) {
+        const [foe, fd] = this.near(S.u, u.x, u.y, o => o.side === 0);
+        if (foe && fd < 260) { u.fl = 2.5; }
+      }
       const [dp0] = this.near(S.b, u.x, u.y, o => o.side === u.side && o.done && (o.k === "tc" || o.k === "store"));
       const dp = dp0 || home;
       if (u.fl > 0) { u.fl -= dt; if (home) this.mv(u, home.x, home.y, sp * 1.2, dt, 20); return; }
@@ -2316,15 +2359,23 @@ function draw() {
   g.globalAlpha = 1;
 
   if (S.relocMark && S.relocMark[0]) {
-    const mk = S.relocMark[0], st = Math.min(10, mk.stayT || 0);
-    g.strokeStyle = '#fde047'; g.lineWidth = 4; g.setLineDash([10, 6]);
-    g.beginPath(); g.arc(mk.x, mk.y, 70, 0, 7); g.stroke(); g.setLineDash([]);
-    if (st > 0) {
+    const mk = S.relocMark[0];
+    g.strokeStyle = mk.phase === 'reach' ? '#ef4444' : mk.phase === 'ready' ? '#4ade80' : '#fde047';
+    g.lineWidth = 4; g.setLineDash([10, 6]);
+    g.beginPath(); g.arc(mk.x, mk.y, 75, 0, 7); g.stroke(); g.setLineDash([]);
+    if (mk.phase === 'reach') {
+      E(`🏃 ไปให้ถึงวง! ${Math.max(0, mk.reachLeft).toFixed(1)} วิ`, mk.x, mk.y - 90, 15);
+    } else if (mk.phase === 'stay') {
+      const st = Math.min(10, mk.stayT || 0);
       g.strokeStyle = '#4ade80'; g.lineWidth = 6;
-      g.beginPath(); g.arc(mk.x, mk.y, 76, -Math.PI / 2, -Math.PI / 2 + (st / 10) * Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(mk.x, mk.y, 82, -Math.PI / 2, -Math.PI / 2 + (st / 10) * Math.PI * 2); g.stroke();
+      E(`⏳ อยู่ในวง ${st.toFixed(1)}/10 วิ`, mk.x, mk.y - 90, 15);
+    } else {
+      E(`🏛 พร้อมสร้างปราสาทใหม่!`, mk.x, mk.y - 90, 15);
     }
-    E(`🚩 ปราสาทใหม่ ${st.toFixed(1)}/10 วิ`, mk.x, mk.y - 88, 14);
   }
+  const rbc = $('btnRebuildCastle');
+  if (rbc) rbc.style.display = (GAME_ACTIVE && S.relocMark && S.relocMark[0] && S.relocMark[0].phase === 'ready') ? 'inline-flex' : 'none';
   if (ui.place > 0 && S.startPts && S.startPts[0]) {
     g.strokeStyle = '#4ade80'; g.lineWidth = 4; g.setLineDash([12, 8]);
     g.beginPath(); g.arc(S.startPts[0][0], S.startPts[0][1], 140, 0, 7); g.stroke(); g.setLineDash([]);
@@ -2515,9 +2566,7 @@ function tap(cx, cy) {
   }
 }
 function canControlKing(u) {
-  if (u.k !== 'king') return true;
-  const others = S.u.filter(o => o.side === 0 && o.id !== u.id).length;
-  return others === 0 || !!u.kingBuff || (S.t - u.ht < 15) || !!(S.relocMark && S.relocMark[0]);
+  return true; // กดเลือกและบังคับราชาได้ปกติเหมือนตัวอื่น
 }
 function hit(x, y) {
   let r = null, d = 44 * dpr / Z();
@@ -2604,6 +2653,7 @@ $('pzb').onclick = () => { PZ = 0; if (SND.m) SND.m.gain.value = SND.mu ? 0 : 0.
 $('bpu').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'bup', side: 0, b: ui.sb }); };
 $('bpg').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'summonGod', side: 0, b: ui.sb }); };
 $('bpx').onclick = () => { ui.sb = null; };
+$('btnRebuildCastle').onclick = () => { if (S && !S.over) issue({ type: 'rebuildCastle', side: 0 }); };
 $('selClr').onclick = () => { ui.sel = []; ui.selm = 0; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && GAME_ACTIVE) openPause(false); });
 
