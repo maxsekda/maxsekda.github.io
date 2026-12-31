@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.7.2</title>
+<title>Animal Kingdom v0.7.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -122,8 +122,7 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch
   display:none;
 }
 #enemyPalace{display:none !important;}
-body.hud-fade .moveable, body.hud-fade #cmdDock, body.hud-fade #qhud{opacity:0.50; transition:opacity .35s ease;}
-.moveable, #cmdDock, #qhud{transition:opacity .2s ease;}
+.moveable, #cmdDock, #qhud{opacity:1; transition:transform .15s ease;}
 
 /* TOAST / MSG */
 #msgBox{
@@ -172,25 +171,26 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
 .btn-gray{background:var(--btn-gray);}
 .btn-gray:active,.btn-gray.on{background:var(--btn-gray-dark); outline:2px solid #fde047;}
 
-/* ROV-STYLE COMPACT CIRCULAR ACTION CLUSTER (bottom-right, movable) */
+/* ROV-STYLE COMPACT CIRCULAR ACTION CLUSTER (crisp, clear icon + short label) */
 #btnKingSkill{
   right:14px; bottom:calc(14px + env(safe-area-inset-bottom,0px));
-  width:58px; height:58px; border-radius:50%; font-size:18px; padding:0;
+  width:60px; height:60px; border-radius:50%; font-size:20px; padding:0;
   background:radial-gradient(circle at 35% 30%,#f59e0b,#b45309);
-  border:3px solid #fde047; flex-direction:column; line-height:1;
+  border:3px solid #fde047; flex-direction:column; line-height:1.05; gap:1px;
 }
-#btnKingSkill.cd{background:#334155; border-color:#64748b; font-size:13px;}
+#btnKingSkill small, #btnStance small, #btnRally small{font-size:9px; font-weight:700; letter-spacing:0;}
+#btnKingSkill.cd{background:#334155; border-color:#94a3b8; font-size:14px;}
 #btnStance{
-  right:82px; bottom:calc(18px + env(safe-area-inset-bottom,0px));
-  width:46px; height:46px; border-radius:50%; font-size:20px; padding:0;
-  background:#475569; border:2px solid rgba(255,255,255,0.45);
+  right:84px; bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  width:48px; height:48px; border-radius:50%; font-size:17px; padding:0;
+  background:#334155; border:2px solid #94a3b8; flex-direction:column; line-height:1.05; gap:1px;
 }
 #btnStance.mode-def{background:#0f766e; border-color:#5eead4;}
 #btnStance.mode-atk{background:#dc2626; border-color:#fde047;}
 #btnRally{
-  right:18px; bottom:calc(82px + env(safe-area-inset-bottom,0px));
-  width:44px; height:44px; border-radius:50%; font-size:19px; padding:0;
-  background:var(--btn-orange); border:2px solid rgba(255,255,255,0.45);
+  right:18px; bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  width:46px; height:46px; border-radius:50%; font-size:16px; padding:0;
+  background:var(--btn-orange); border:2px solid #fed7aa; flex-direction:column; line-height:1.05; gap:1px;
 }
 
 /* BOTTOM 3-CATEGORY BAR + SUB-PANEL */
@@ -314,32 +314,32 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 .st-btn.big{font-size:20px; padding:14px 36px;}
 
 .tribe-row{
-  display:flex; flex-direction:row; gap:10px; justify-content:center;
-  flex-wrap:nowrap; max-width:96vw; overflow-x:auto; padding:4px;
+  display:flex; flex-direction:row; gap:8px; justify-content:center; align-items:stretch;
+  flex-wrap:nowrap; flex-shrink:0; max-width:96vw; overflow-x:auto; padding:4px;
 }
 .tribe-card{
-  min-width:128px; padding:12px 10px; border-radius:14px;
-  border:2px solid rgba(255,255,255,0.2);
-  background:rgba(255,255,255,0.1); color:#fff;
-  display:flex; flex-direction:column; align-items:center; gap:4px;
-  font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
+  flex:0 0 auto; min-width:108px; padding:8px 10px; border-radius:12px;
+  border:2px solid rgba(255,255,255,0.22);
+  background:rgba(255,255,255,0.12); color:#fff;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;
   touch-action:manipulation;
 }
-.tribe-card.selected{border-color:#fde047; background:rgba(245,158,11,0.28); transform:translateY(-2px);}
-.tribe-card .emoji{font-size:32px;}
+.tribe-card.selected{border-color:#fde047; background:rgba(245,158,11,0.32); transform:translateY(-1px);}
+.tribe-card .emoji{font-size:28px; line-height:1.15;}
 .tribe-hint{font-size:11px; font-weight:400; opacity:0.8;}
 
 #tribeDetail{
-  display:none; max-width:min(560px, 92vw); width:100%;
-  background:rgba(15,23,42,0.94); border:1px solid #fde047;
-  border-radius:14px; padding:12px 16px; text-align:left; font-size:13px; line-height:1.55;
+  display:none; flex-shrink:0; max-width:min(560px, 92vw); width:100%;
+  background:rgba(15,23,42,0.95); border:1px solid #fde047;
+  border-radius:12px; padding:10px 14px; text-align:left; font-size:12px; line-height:1.5;
 }
 #tribeDetail.open{display:block;}
-.diff-row{display:flex; gap:10px; justify-content:center;}
+.diff-row{display:flex; flex-shrink:0; gap:8px; justify-content:center; flex-wrap:wrap;}
 .diff-btn{
-  border:2px solid rgba(255,255,255,0.25); border-radius:10px;
+  flex:0 0 auto; border:2px solid rgba(255,255,255,0.25); border-radius:10px;
   background:rgba(255,255,255,0.1); color:#fff;
-  padding:10px 22px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;
+  padding:7px 16px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer;
 }
 .diff-btn.selected{border-color:#fde047; background:rgba(20,160,148,0.45);}
 
@@ -349,16 +349,21 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   background:#0b1117; color:#fff; font-size:20px; text-align:center; padding:20px;
 }
 @media (orientation:portrait){#rot{display:flex;}}
-/* MOBILE COMPACT HUD: ลดความรกบนหน้าจอมือถือ เห็นสนามรบกว้างขึ้น */
+/* MOBILE COMPACT HUD & START SCREEN */
 @media (max-width: 960px), (max-height: 520px){
+  .ov{gap:7px; padding:8px 12px; justify-content:safe center;}
+  .st-btn.big{font-size:16px; padding:9px 28px; min-height:40px;}
+  .tribe-card{min-width:88px; padding:6px 8px; font-size:12px;}
+  .tribe-card .emoji{font-size:24px;}
+  .diff-btn{padding:5px 11px; font-size:12px;}
   .stat-box{padding:2px 5px; font-size:10px; border-radius:6px;}
   .stat-gap{width:4px; flex:0 0 4px;}
   .icon-btn{min-width:34px; min-height:34px; font-size:15px; border-radius:8px; padding:0 5px;}
   #qhud{top:calc(42px + env(safe-area-inset-top,0px)); gap:4px;}
   .qcard, #dnBadge, #weatherBadge{font-size:10px; padding:2px 6px; border-radius:6px;}
-  #btnKingSkill{width:52px; height:52px; font-size:16px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px));}
-  #btnStance{width:42px; height:42px; font-size:18px; right:70px; bottom:calc(12px + env(safe-area-inset-bottom,0px));}
-  #btnRally{width:40px; height:40px; font-size:17px; right:14px; bottom:calc(70px + env(safe-area-inset-bottom,0px));}
+  #btnKingSkill{width:54px; height:54px; font-size:17px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+  #btnStance{width:44px; height:44px; font-size:15px; right:72px; bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  #btnRally{width:42px; height:42px; font-size:15px; right:14px; bottom:calc(72px + env(safe-area-inset-bottom,0px));}
   #catBar{padding:3px; gap:4px; border-radius:11px;}
   .cat-btn{min-width:68px; height:36px; font-size:11px; padding:0 7px; border-radius:8px;}
   #subBar{padding:5px; gap:4px; border-radius:11px;}
@@ -456,9 +461,9 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 </div>
 
 <!-- IN-GAME MOVABLE ROV-STYLE CIRCULAR BUTTONS -->
-<button id="btnKingSkill" class="moveable" data-key="kingSkill" title="สกิลราชา">👑</button>
-<button id="btnStance" class="moveable" data-key="stance" title="สลับโหมดทัพ">⚪</button>
-<button id="btnRally" class="moveable" data-key="rally" title="รวมพลฉุกเฉิน">📣</button>
+<button id="btnKingSkill" class="moveable" data-key="kingSkill" title="สกิลราชา"><span>👑</span><small>สกิล</small></button>
+<button id="btnStance" class="moveable" data-key="stance" title="สลับโหมดทัพ"><span>🏰</span><small>เฝ้า</small></button>
+<button id="btnRally" class="moveable" data-key="rally" title="รวมพลฉุกเฉิน"><span>📣</span><small>รวม</small></button>
 
 <!-- LOCKED 3-CATEGORY BAR + SUB-PANEL -->
 <div id="cmdDock">
@@ -489,7 +494,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <script>
 window.AK_DATA = {
-  version: "0.7.2",
+  version: "0.7.3",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -1444,7 +1449,15 @@ var AKRules = (() => {
           S.monRespawnQ.push(M.respawnSeconds);
           continue;
         }
-        const [tgt, d] = this.near(S.u, m.x, m.y, u => hypot(u.x - m.hx, u.y - m.hy) <= mTerr);
+        const [tgt, d] = this.near(S.u, m.x, m.y, u => {
+          if (hypot(u.x - m.hx, u.y - m.hy) > mTerr) return false;
+          // มอนสเตอร์ป่าจะไม่บุกเข้าไปตีถึงในรัศมีปราสาทผู้เล่น (190px)
+          if (!m.isBoss) {
+            const uh = this.home(u.side);
+            if (uh && hypot(u.x - uh.x, u.y - uh.y) < 190) return false;
+          }
+          return true;
+        });
         if (tgt) {
           if (d <= mRg + 4) {
             if (m.cd === 0) {
@@ -1593,6 +1606,14 @@ var AKRules = (() => {
             w.job = tc.id;
           }
           tc.bu = king.id;
+          // ดันมอนสเตอร์ป่าที่เกิดใกล้ฐานผู้เล่นออกไป ไม่ให้โจมตีตั้งแต่ต้นเกม
+          for (const m of S.m) {
+            if (!m.isBoss && hypot(m.x - x, m.y - y) < 420) {
+              const dx = m.x - x || 1, dy = m.y - y || 1, dd = hypot(dx, dy) || 1;
+              m.x = m.hx = Math.max(160, Math.min(W - 160, x + dx / dd * 460));
+              m.y = m.hy = Math.max(160, Math.min(H - 160, y + dy / dd * 460));
+            }
+          }
           ["w", "s", "f"].forEach((t, j) => {
             const hasNear = S.n.some(n => n.t === t && n.g > 0 && hypot(n.x - x, n.y - y) < 220);
             if (!hasNear) {
@@ -2758,18 +2779,26 @@ function drawEiffel(ef) {
   if (ef.owner >= 0) {
     E(DATA.tribes[S.s[ef.owner].tribe].emoji, x, y - 86, 20);
   }
-  g.fillStyle = '#fde68a'; g.font = 'bold 11px "Noto Sans Thai",sans-serif';
-  const lbl = ef.sealed ? '🔒 หอไอเฟลพฤกษา (ปราบบอสเพื่อปลดผนึก)' : (ef.owner >= 0 ? `🗼 หอไอเฟลพฤกษา (+💎/+เกราะ)` : '🗼 หอไอเฟลพฤกษา (ยืนยึด 8 วิ)');
+  // ป้ายชื่อหอไอเฟลพร้อมพื้นหลังอ่านง่ายแม้ซูมออก
+  const lbl = ef.sealed ? '🔒 หอไอเฟล (บอสเฝ้า)' : (ef.owner >= 0 ? '🗼 หอไอเฟล (+💎/+เกราะ)' : '🗼 หอไอเฟล (ยึด 8 วิ)');
+  g.font = 'bold 12px "Noto Sans Thai",sans-serif';
+  const tw = g.measureText(lbl).width + 14;
+  g.fillStyle = 'rgba(15,23,42,0.78)';
+  g.fillRect(x - tw / 2, y + 32, tw, 20);
+  g.fillStyle = '#fde68a';
   g.fillText(lbl, x, y + 42);
   g.restore();
 }
 
 function draw() {
   const z = Z(); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = '#3d5a36'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#1f331d'; g.fillRect(0, 0, cv.width, cv.height);
   const shX = V.shake > 0.2 ? (Math.random() - 0.5) * V.shake * 2 : 0;
   const shY = V.shake > 0.2 ? (Math.random() - 0.5) * V.shake * 2 : 0;
   g.setTransform(z, 0, 0, z, (-cam.x + shX) * z, (-cam.y + shY) * z);
+  // คลิปทุกอย่างในโลก (รวมถึงแม่น้ำ) ให้อยู่ภายในขอบแผนที่ [0..W, 0..H] ไม่ให้แม่น้ำทะลุออกนอกแมพ!
+  g.save();
+  g.beginPath(); g.rect(0, 0, W, H); g.clip();
   g.fillStyle = '#6b9455'; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.beginPath();
   for (let i = 0; i <= W; i += 100) { g.moveTo(i, 0); g.lineTo(i, H); }
@@ -2919,6 +2948,9 @@ function draw() {
     E(S.s[0].tribe === 'capybara' ? '📍 แตะริมน้ำเพื่อตั้งฐาน' : '📍 แตะพื้นเพื่อตั้งฐาน', S.startPts[0][0], S.startPts[0][1] - 155, 16);
   }
   if (ui.build && ui.mx != null) { g.globalAlpha = 0.55; E(DATA.buildings[ui.build].emoji, ui.mx, ui.my, DATA.buildings[ui.build].sz * 1.5); g.globalAlpha = 1; }
+  // กรอบขอบแผนที่ชัดเจน & ปิด clip โลก
+  g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
+  g.restore();
 
   // เวลากลางคืนต้องมืดครอบคลุมทั้งแมพ แต่เจาะวงสว่างรอบหน่วยสอดแนม & หอคอย
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -3040,22 +3072,23 @@ function draw() {
   if (wMap[S.weather]) { $('weatherBadge').textContent = wMap[S.weather]; $('weatherBadge').style.display = 'inline-block'; }
   else $('weatherBadge').style.display = 'none';
 
-  // ปุ่มกลมสลับโหมดทัพปุ่มเดียว (อิสระ -> ตั้งรับ -> บุก)
+  // ปุ่มกลมสลับโหมดทัพปุ่มเดียว (เฝ้าป้อม -> ตั้งรับ -> บุก)
   const stBtn = $('btnStance');
   if (stBtn) {
-    stBtn.textContent = sd0.mode === 'atk' ? '🔥' : sd0.mode === 'def' ? '🛡️' : '⚪';
+    const html = sd0.mode === 'atk' ? '<span>🔥</span><small>บุก</small>' : sd0.mode === 'def' ? '<span>🛡️</span><small>รับ</small>' : '<span>🏰</span><small>เฝ้า</small>';
+    if (stBtn.dataset.m !== sd0.mode) { stBtn.dataset.m = sd0.mode; stBtn.innerHTML = html; }
     stBtn.classList.toggle('mode-def', sd0.mode === 'def');
     stBtn.classList.toggle('mode-atk', sd0.mode === 'atk');
   }
 
   const myK = sim.kingOf(0), rSk = DATA.royalSkills[sd0.tribe], skBtn = $('btnKingSkill');
   if (skBtn && rSk) {
-    if (!myK) {
-      skBtn.textContent = '❌'; skBtn.classList.add('cd');
-    } else if (myK.skillCd > 0) {
-      skBtn.textContent = `${Math.ceil(myK.skillCd)}s`; skBtn.classList.add('cd');
-    } else {
-      skBtn.textContent = rSk.icon; skBtn.classList.remove('cd');
+    const nextSk = !myK ? 'no' : myK.skillCd > 0 ? String(Math.ceil(myK.skillCd)) : 'ok';
+    if (skBtn.dataset.s !== nextSk) {
+      skBtn.dataset.s = nextSk;
+      if (!myK) { skBtn.innerHTML = '<span>❌</span><small>ตาย</small>'; skBtn.classList.add('cd'); }
+      else if (myK.skillCd > 0) { skBtn.innerHTML = `<span>${nextSk}s</span><small>รอ</small>`; skBtn.classList.add('cd'); }
+      else { skBtn.innerHTML = `<span>${rSk.icon}</span><small>สกิล</small>`; skBtn.classList.remove('cd'); }
     }
   }
 
@@ -3194,7 +3227,12 @@ function target(x, y) {
 
 let pd = null, ud = null, pts = new Map(), pz = 0, lastUnitTap = { k: '', t: 0 }, lpTimer = null;
 function clearLP() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
-function zoomAt(cx, cy, f) { const w0 = wpt(cx, cy); zm = Math.max(0.3, Math.min(2.5, zm * f)); const w1 = wpt(cx, cy); cam.x += w0[0] - w1[0]; cam.y += w0[1] - w1[1]; clamp(); }
+function zoomAt(cx, cy, f) {
+  const w0 = wpt(cx, cy);
+  const minZ = Math.max(0.42, (cv.height / H) / (cv.height / 420));
+  zm = Math.max(minZ, Math.min(2.5, zm * f));
+  const w1 = wpt(cx, cy); cam.x += w0[0] - w1[0]; cam.y += w0[1] - w1[1]; clamp();
+}
 cv.addEventListener('pointerdown', e => {
   if (!S || EDIT_LAYOUT) return;
   clearLP();
@@ -3303,9 +3341,6 @@ function loop(t) {
   V.proj = V.proj.filter(p => p.t < p.dur);
   for (const pt of V.ptc) { pt.t += fdt; pt.x += pt.vx * fdt; pt.y += pt.vy * fdt; pt.vy += 90 * fdt; }
   V.ptc = V.ptc.filter(pt => pt.t < pt.dur);
-  if (GAME_ACTIVE && !EDIT_LAYOUT && !ACTIVE_CAT && (Date.now() - lastUiTouch > 3200)) {
-    document.body.classList.add('hud-fade');
-  }
   if (S) draw();
   requestAnimationFrame(loop);
 }
