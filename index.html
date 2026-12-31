@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.7.3</title>
+<title>Animal Kingdom v0.8.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -219,6 +219,8 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   cursor:pointer; position:relative;
 }
 #subBar button.on{outline:2px solid #fde047; background:#475569;}
+#subBar button.lack{opacity:0.44; filter:saturate(0.5);}
+.rps-tag{display:inline-block; font-size:8.5px; color:#fde68a; opacity:0.92; font-weight:700;}
 #subBar button[data-n]::after{
   content:attr(data-n); position:absolute; top:-4px; right:-4px;
   min-width:16px; height:16px; border-radius:8px;
@@ -368,6 +370,11 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   .cat-btn{min-width:68px; height:36px; font-size:11px; padding:0 7px; border-radius:8px;}
   #subBar{padding:5px; gap:4px; border-radius:11px;}
   #subBar button{min-width:60px; min-height:42px; font-size:9px; padding:3px 4px; border-radius:8px;}
+  #tribeDetail.open{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:28; max-width:min(480px, 88vw); max-height:82vh; overflow-y:auto;
+    box-shadow:0 12px 36px rgba(0,0,0,0.82); padding:12px 16px;
+  }
 }
 </style>
 </head>
@@ -420,7 +427,10 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <!-- PAGE 1: Title -> Palace Name -> Confirm -->
 <div class="ov" id="st1">
-  <div class="game-title">Animal Kingdom</div>
+  <div>
+    <div class="game-title">Animal Kingdom</div>
+    <div id="verBadge" style="font-size:12px;opacity:0.75;margin-top:2px">v0.8.2</div>
+  </div>
   <input id="palaceName" class="st-input" maxlength="24" placeholder="ตั้งชื่อราชวังของคุณ">
   <button id="btnConfirmName" class="st-btn big orange">ยืนยัน</button>
 </div>
@@ -457,7 +467,10 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 </div>
 <div class="ov" id="ov" style="z-index:40">
   <div id="ovt" style="font-size:24px;font-weight:700"></div>
-  <button id="rs" class="st-btn orange">เล่นใหม่</button>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button id="rsSame" class="st-btn">🔄 เล่นซ้ำแมพเดิม</button>
+    <button id="rs" class="st-btn orange">🏠 หน้าแรก / สุ่มแมพใหม่</button>
+  </div>
 </div>
 
 <!-- IN-GAME MOVABLE ROV-STYLE CIRCULAR BUTTONS -->
@@ -494,7 +507,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <script>
 window.AK_DATA = {
-  version: "0.7.3",
+  version: "0.8.2",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -527,7 +540,7 @@ window.AK_DATA = {
       cons: "เลือดค่อนข้างน้อย (-15%) และแพ้การปะทะยืดเยื้อ"
     }
   },
-  king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 10, soloBuffMult: 2, soloBuffDuration: 30, soloBuildStay: 10, dmg: 10, rg: 26, cd: 0.85, skillCd: 45 },
+  king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 0.4, soloBuffMult: 2, soloBuffDuration: 30, soloBuildStay: 10, dmg: 10, rg: 26, cd: 0.85, skillCd: 45 },
   royalSkills: {
     bear:     { name: "คำรามปฐพี",   icon: "🛡️", dur: 8,  radius: 220 },
     wolf:     { name: "หอนล่าสังหาร", icon: "⚡", dur: 8,  radius: 240 },
@@ -540,14 +553,14 @@ window.AK_DATA = {
   },
   units: {
     worker: { name: "คนงาน",       emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 2,  rg: 20, cd: 1.0, r: 6 },
-    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 35,   sp: 82,  cost: { f: 60, w: 30, s: 20 }, t: 3, slot: 1, civ: true,  dmg: 4,  rg: 24, cd: 0.9, r: 6 },
+    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 20,   sp: 82,  cost: { f: 60, w: 30, s: 20 }, t: 3, slot: 1, civ: true,  dmg: 2,  rg: 20, cd: 1.2, r: 6 },
     sword:  { name: "ทหารดาบ",     emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 24, cd: 0.8, r: 7 },
     archer: { name: "นักธนู",      emoji: "🏹", hp: 35,   sp: 58,  cost: { f: 30, w: 40 },     t: 5, slot: 3, civ: false, dmg: 6,  rg: 95, cd: 1.0, r: 6 },
     cav:    { name: "ทหารม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 26, cd: 0.9, r: 8 },
     mage:   { name: "นักเวทย์", emoji: "🪄", hp: 52.5, sp: 58,  cost: { f: 40, w: 30, v: 15 }, t: 6, slot: 3, civ: false, dmg: 6,  rg: 85, cd: 1.1, r: 6 }
   },
   buildings: {
-    tc:       { name: "ราชวัง",     emoji: "🏛", hp: 1500, sz: 50, cost: {},                   bt: 5, kind: "tc",     cap: 0 },
+    tc:       { name: "ราชวัง",     emoji: "🏛", hp: 1500, sz: 50, cost: {},                   bt: 5, kind: "tc",     cap: 4 },
     house:    { name: "บ้าน",       emoji: "🏠", hp: 420,  sz: 36, cost: { w: 50 },            bt: 6, kind: "civ",    cap: 20 },
     barracks: { name: "ค่ายทหาร",   emoji: "🏰", hp: 700,  sz: 42, cost: { w: 80, s: 40 },     bt: 8, kind: "mil",    cap: 15 },
     tower:    { name: "หอคอย",     emoji: "🗼", hp: 560,  sz: 26, cost: { w: 70, s: 60 },     bt: 7, kind: "tower",  cap: 0 },
@@ -582,14 +595,14 @@ window.AK_DATA = {
   },
   combat: {
     rps: { sword: { cav: 1.5 }, cav: { archer: 1.5 }, archer: { sword: 1.5 } },
-    critMultiplier: 1.8, aggroRange: 170, retaliateRange: 300, fleeSeconds: 3,
+    critMultiplier: 1.8, aggroRange: 120, retaliateRange: 130, fleeSeconds: 3,
     regenIdleSeconds: 4, separationRadius: 22, towerMaxGarrison: 3,
     towerGarrisonOffsetX: 12, towerGarrisonOffsetY: -10, towerGarrisonApproach: 22, lungeFxSeconds: 0.12,
     shieldBlockDuration: 5, bombRadius: 65, bombDamage: 90, godDuration: 90
   },
   economy: {
     loadSize: 10, nodeLoadsMin: 5, nodeLoadsMax: 10, gatherReach: 24, depositReach: 36,
-    soldierDepositReach: 40, builderReach: 6, bridgeBuilderReach: 125, moveArrive: 8,
+    soldierDepositReach: 40, builderReach: 6, bridgeBuilderReach: 148, moveArrive: 8,
     kingArrive: 3, buildMinSpacing: 85, buildEdgeMargin: 40, placeWorkers: 4,
     resourceRespawnSeconds: 10 // ทรัพยากรเกิดใหม่ทุกๆ 10 วินาที
   },
@@ -785,7 +798,9 @@ var AKRules = (() => {
         const cx = c % NX, cy = c / NX | 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dy) continue; const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= NX || ny >= NY) continue;
-          const n = ny * NX + nx, ng = gs[c] + (dx && dy ? 1.41 : 1) * (wb(n) ? wc : 1);
+          const n = ny * NX + nx;
+          if (wb(n)) continue; // แม่น้ำที่ไม่มีสะพานข้ามไม่ได้ (ยกเว้นเผ่าคาปิบาราที่ว่ายน้ำตรงๆ)
+          const ng = gs[c] + (dx && dy ? 1.41 : 1);
           if (ng < gs[n]) { gs[n] = ng; par[n] = c; push(ng + hh(n), n); }
         }
       }
@@ -822,7 +837,11 @@ var AKRules = (() => {
     }
     cap(si) {
       const { S, D } = this; let c = 0, m = 0;
-      for (const b of S.b) if (b.side === si && b.done && b.k !== "tc") { const B = D.buildings[b.k]; if (B.kind === "civ") c += B.cap; else if (B.kind === "mil") m += B.cap; }
+      for (const b of S.b) if (b.side === si && b.done) {
+        const B = D.buildings[b.k];
+        if (B.kind === "civ" || B.kind === "tc") c += B.cap || 0;
+        else if (B.kind === "mil") m += B.cap || 0;
+      }
       return [c, m];
     }
     buildingUpgradeCost(b) {
@@ -868,7 +887,7 @@ var AKRules = (() => {
         dest: null, task: null, dep: null, atk: null, job: null, tw: null, twp: null, an: null, by: null,
         fl: 0, ht: -99, gt: 0, tl: "", tx: 0, ty: 0, mvT: -9, pa: null, pk: null,
         soloT: 0, kingBuff: false, kingBuffT: 0, kingBuffUsed: false, godT: 0, slowT: 0, slowPct: 0, wetT: 0, markT: 0, markStacks: 0, retreatT: 0,
-        skillCd: 0, bearShieldT: 0, wolfHowlT: 0, birdEyeT: 0,
+        skillCd: 0, bearShieldT: 0, wolfHowlT: 0, birdEyeT: 0, obeyT: 0,
         visibleTo: vis
       };
       S.u.push(u); this.uM.set(id, u); return u;
@@ -889,7 +908,7 @@ var AKRules = (() => {
       const mkProfile = () => {
         const pairCode = pairs[(rng.next() * pairs.length) | 0];
         const primary = (pairCode / 10) | 0, secondary = pairCode % 10;
-        return { pairCode, primary, secondary, active: primary, feintTimer: 0, skirmishCd: 0, lastPlayerUnits: 0, waveT: 0, regroupCd: 0, aiT: 1 + rng.next() };
+        return { pairCode, primary, secondary, active: primary, feintTimer: 0, skirmishCd: 0, lastPlayerUnits: 0, waveT: 0, regroupCd: 0, stagingT: 0, raidCd: 12, aiT: 1 + rng.next() };
       };
       const mkSide = tribe => {
         const up = {}; for (const k of Object.keys(D.globalUpgrades)) up[k] = 0;
@@ -908,7 +927,7 @@ var AKRules = (() => {
         u: [], b: [], n: [], m: [], springs: [],
         s: sideTribes.map(mkSide),
         q: Array.from({ length: N }, () => ({ civ: [], mil: [] })),
-        stat: { k: 0, g: 0, m: 0 }, lf: -99, pv: 0, aiT: 1, alT: 0, lastAl: -99, warned: false, pb: 0,
+        stat: { k: 0, g: 0, m: 0, eiffelT: 0 }, fallOrder: [], lf: -99, pv: 0, aiT: 1, alT: 0, lastAl: -99, warned: false, pb: 0,
         nextUnit: 1, nextBld: 1, nextMon: 1,
         isNight: false, weather: "clear", weatherT: 0, nextWeatherT: 45, lightT: 0,
         tornado: null,
@@ -1060,10 +1079,15 @@ var AKRules = (() => {
         if (pa.length && hypot(pa[0][0] - u.x, pa[0][1] - u.y) < 6) pa.shift();
         if (!pa.length) return false;
         const gx = pa[0][0], gy = pa[0][1], d = hypot(gx - u.x, gy - u.y) || 1, st2 = Math.min(sp * dt, d);
-        u.x += (gx - u.x) / d * st2; u.y += (gy - u.y) / d * st2; u.mvT = S.t; return false;
+        const nx = u.x + (gx - u.x) / d * st2, ny = u.y + (gy - u.y) / d * st2;
+        if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) return false; // ห้ามเดินลงน้ำถ้าไม่มีสะพาน
+        u.x = nx; u.y = ny; u.mvT = S.t; return false;
       }
       u.pa = null; u.pk = null;
-      const st = Math.min(sp * dt, d0 - stop); u.x += dx0 / d0 * st; u.y += dy0 / d0 * st; u.mvT = S.t; return false;
+      const st = Math.min(sp * dt, d0 - stop);
+      const nx = u.x + dx0 / d0 * st, ny = u.y + dy0 / d0 * st;
+      if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) return false; // ห้ามเดินลงน้ำถ้าไม่มีสะพาน
+      u.x = nx; u.y = ny; u.mvT = S.t; return false;
     }
     autoN(u, sd) {
       const od = ["f", "w", "s"].sort((a, b) => sd.res[a] - sd.res[b]);
@@ -1337,6 +1361,7 @@ var AKRules = (() => {
       const { S } = this;
       if (!S.alive[si] || S.over) return;
       S.alive[si] = false;
+      if (!S.fallOrder.includes(si)) S.fallOrder.push(si);
       S.relocMark[si] = null;
       if (S.eiffel && S.eiffel.owner === si) S.eiffel.owner = -1;
       for (const b of S.b) if (b.side === si && b.k !== "bridge") { b.hp = 0; this.bM.delete(b.id); }
@@ -1370,6 +1395,7 @@ var AKRules = (() => {
       }
       // ผลิตแร่แวรูนให้ผู้ครองหอไอเฟล
       if (ef.owner >= 0 && S.alive[ef.owner]) {
+        if (ef.owner === 0) S.stat.eiffelT += dt;
         ef.varoonT += dt;
         if (ef.varoonT >= Ef.varoonInterval) {
           ef.varoonT = 0;
@@ -1385,17 +1411,23 @@ var AKRules = (() => {
       if (sidesIn.size === 1) {
         const cand = [...sidesIn][0];
         if (cand !== ef.owner) {
-          if (ef.capSide !== cand) { ef.capSide = cand; ef.capProg = 0; }
+          if (ef.capSide !== cand) { ef.capSide = cand; ef.capProg = 0; ef.warnedCap = false; }
           ef.capProg += dt;
+          if (cand !== 0 && !ef.warnedCap && ef.capProg >= 1.2) {
+            ef.warnedCap = true;
+            this.say("EIFFEL_CONTESTED_ENEMY");
+            this.ev({ k: "alert", x: ef.x, y: ef.y, w: "eiffel", loud: ef.owner === 0 });
+          }
           if (ef.capProg >= Ef.captureSeconds) {
-            ef.owner = cand; ef.capProg = 0; ef.capSide = -1; ef.varoonT = 0;
+            ef.owner = cand; ef.capProg = 0; ef.capSide = -1; ef.varoonT = 0; ef.warnedCap = false;
             this.ev({ k: "burst", x: ef.x, y: ef.y, col: "#4ade80", n: 20 });
             if (cand === 0) { this.say("EIFFEL_CAPTURED_PLAYER"); this.snd("up"); }
-            else { this.say("EIFFEL_CAPTURED_ENEMY"); }
+            else { this.say("EIFFEL_CAPTURED_ENEMY"); this.ev({ k: "alert", x: ef.x, y: ef.y, w: "eiffel", loud: false }); }
           }
-        } else { ef.capProg = 0; ef.capSide = -1; }
+        } else { ef.capProg = 0; ef.capSide = -1; ef.warnedCap = false; }
       } else if (sidesIn.size === 0) {
         ef.capProg = Math.max(0, ef.capProg - dt * 0.5);
+        if (ef.capProg === 0) { ef.capSide = -1; ef.warnedCap = false; }
       }
     }
     runMonsters(dt) {
@@ -1491,7 +1523,7 @@ var AKRules = (() => {
           const k = this.kingOf(c.side) || this.home(c.side);
           if (k) for (const u of S.u) if (u.side === c.side && !D.units[u.k]?.civ && u.k !== "king" && u.tw === null) {
             u.dest = [k.x + (this.rng.next() - 0.5) * 60, k.y + (this.rng.next() - 0.5) * 60];
-            u.atk = null;
+            u.atk = null; u.by = null; u.obeyT = 4.5;
           }
           if (c.side === 0) this.say("RALLY_OK");
         } else if (c.type === "summonGod") {
@@ -1504,6 +1536,7 @@ var AKRules = (() => {
           sd.godReady = false; mil.godT = D.combat.godDuration; mil.mh *= 2; mil.hp *= 2;
           this.ev({ k: "shake", mag: 9 }); this.ev({ k: "burst", x: mil.x, y: mil.y, col: "#fde047", n: 22 });
           if (c.side === 0) { this.say("GOD_OK"); this.snd("win"); }
+          else { this.say("GOD_ENEMY"); this.ev({ k: "alert", x: mil.x, y: mil.y, w: "god", loud: true }); }
         } else if (c.type === "royalSkill") {
           const k = this.kingOf(c.side);
           if (!k || k.skillCd > 0) { if (c.side === 0) this.say("SKILL_CD", true); continue; }
@@ -1541,7 +1574,7 @@ var AKRules = (() => {
           if (S.b.some(b => hypot(b.x - c.x, b.y - c.y) < E.buildMinSpacing)) { if (c.side === 0) this.say("ERR_SPACING", true); continue; }
           if (!S.u.some(u => u.side === c.side && u.k === "worker")) { if (c.side === 0) this.say("ERR_NOWORKER", true); continue; }
           this.pay(R, B.cost); this.addB(c.side, c.k, c.x, c.y, false); if (c.side === 0) this.snd("hammer");
-        } else if (c.type === "move") for (const id of c.ids) { const u = this.uM.get(id); if (u) { u.dest = [c.x, c.y]; u.task = u.dep = null; u.atk = null; u.job = null; u.tw = u.twp = null; } }
+        } else if (c.type === "move") for (const id of c.ids) { const u = this.uM.get(id); if (u) { u.dest = [c.x, c.y]; u.task = u.dep = null; u.atk = null; u.by = null; u.obeyT = 4.0; u.job = null; u.tw = u.twp = null; } }
         else if (c.type === "attack") for (const id of c.ids) { const u = this.uM.get(id); if (u && ((D.units[u.k] && D.units[u.k].dmg) || (u.k === "king" && u.kingBuff))) { u.atk = c.target; u.dest = null; u.task = u.dep = null; u.tw = u.twp = null; } }
         else if (c.type === "gather") for (const id of c.ids) { const u = this.uM.get(id), nd = S.n[c.n]; if (u && nd && nd.g > 0) { u.task = nd.id; u.tl = nd.t; u.dest = null; u.atk = null; u.dep = null; u.job = null; u.tw = u.twp = null; } }
         else if (c.type === "bup") {
@@ -1579,6 +1612,12 @@ var AKRules = (() => {
           }
           S.b = S.b.filter(o => o.hp > 0);
           for (const uk of Object.keys(S.s[c.side].up)) S.s[c.side].up[uk] = 0;
+          // กัน Soft-lock หลังตั้งปราสาทใหม่: ให้มีคนงานผู้รอดชีวิต 1 คนและทรัพยากรพื้นฐานพอฟื้นเมืองได้ทันที
+          S.s[c.side].res.f = Math.max(S.s[c.side].res.f, 30);
+          S.s[c.side].res.w = Math.max(S.s[c.side].res.w, 50);
+          if (!S.u.some(u => u.side === c.side && u.k === "worker")) {
+            this.spawn(c.side, "worker", Math.max(60, Math.min(W - 60, mk.x + 30)), Math.max(60, Math.min(H - 60, mk.y + 32)), newTc.id);
+          }
           S.relocMark[c.side] = null;
           S.relocDone[c.side] = true;
           if (c.side === 0) { this.say("KING_REBUILT_OK"); this.snd("built"); }
@@ -1629,10 +1668,30 @@ var AKRules = (() => {
       this.cmds = [];
     }
     /**
-     * AI 8 นิสัย (จับคู่ 70%/30%) + V.0.6.1 โหดขึ้น x2, รอบคอบ และมีเล่ห์เหลี่ยม:
-     * - Survival Mode: ถ้า AI เหลือราชาคนเดียว ยกเลิกการบุกทันทีแล้วหนีไปสร้างปราสาทใหม่
-     * - Intercept Mode: ถ้าผู้เล่นเหลือราชาคนเดียว AI (โดยเฉพาะสาย 2/4/5) จะไปดักเส้นทางจุดมาร์ค
-     * - Combat Tactics: แก้ทางยูนิตผู้เล่น, สร้างหอคอย/โล่/กับดักระเบิด/แท่นบัพ, และสวนกลับเมื่อได้เปรียบ
+     * ซุนวู (Sun Tzu): ประเมินกำลังรบเชิงคุณภาพ (เลือด, ประเภทยูนิต, อัปเกรดอาวุธ/เกราะ, พาสซีฟเผ่า)
+     */
+    armyPower(side) {
+      const { S, D } = this;
+      const sd = S.s[side];
+      if (!sd) return 0;
+      const tb = D.tribes[sd.tribe];
+      const upMult = 1 + 0.15 * (sd.up.weapon || 0) + 0.12 * (sd.up.armor || 0);
+      const weights = { sword: 1.0, archer: 1.15, cav: 1.35, mage: 1.6 };
+      let pow = 0;
+      for (const u of S.u) {
+        if (u.side !== side || u.k === "king" || D.units[u.k].civ) continue;
+        const w = weights[u.k] || 1.0;
+        pow += w * (0.35 + 0.65 * (u.hp / u.mh)) * upMult * ((tb.hp + tb.dm) * 0.5);
+      }
+      return pow;
+    }
+    /**
+     * AI 8 นิสัย (จับคู่ 70%/30%) + V.0.8.1 เทรนกลยุทธ์การทำศึกจากประวัติศาสตร์ 5 หลัก:
+     * 1. ซุนวู (Sun Tzu): ประเมินกำลังรบจริง (armyPower) และโฟกัสยิงศัตรูที่เลือดน้อยที่สุด
+     * 2. ฮันนิบาล คานเน (Cannae): ทหารม้าตีโอบแนวหลัง (ธนู/นักเวทย์/คนงาน) แยกแนวรบประชิด-ระยะไกล
+     * 3. เจงกิสข่าน มองโกล (Mongol): วางหอคอย/ระเบิดดักคอขวดสะพาน และแสร้งถอยล่อเข้าแนวป้อม
+     * 4. นโปเลียน (Napoleon): รวมพลที่จุด Staging Point ก่อนเคลื่อนทัพเป็นก้อน ไม่เดินไปตายทีละตัว
+     * 5. สงครามตัดเสบียง (Economic Raid): ส่งทหารม้าป่วนคนงานศัตรูที่ไร้การคุ้มกันแล้วถอยเมื่อโดนกัน
      */
     runAI(dt) {
       for (let si = 1; si < this.S.numSides; si++) {
@@ -1663,6 +1722,13 @@ var AKRules = (() => {
       const pt = this.home(foeSide);
       const foeNonKing = S.u.filter(u => u.side === foeSide && u.k !== "king");
       const playerArmy = foeNonKing.filter(u => !D.units[u.k].civ).length;
+      const myPow = this.armyPower(si), foePow = this.armyPower(foeSide);
+
+      // หาจุดคอขวดสะพานหรือทิศทางสู่ศัตรู (ใช้สำหรับวางป้อม/กับดัก/จุดรวมพลนโปเลียน)
+      const [nearBridge] = tc ? this.near(S.b, tc.x, tc.y, b => b.k === "bridge" && b.done) : [null];
+      const focusX = nearBridge ? nearBridge.x : (pt ? pt.x : W * 0.5);
+      const focusY = nearBridge ? nearBridge.y : (pt ? pt.y : H * 0.5);
+      const fAng = tc ? atan2(focusY - tc.y, focusX - tc.x) : 0;
 
       // 1) AI Survival: เหลือราชาคนเดียว -> ยกเลิกบุกทันที
       if (mine.length === 0) {
@@ -1696,29 +1762,60 @@ var AKRules = (() => {
       }
 
       // 3) AI ชิงหอไอเฟล / ล่าบอสผู้พิทักษ์กลางแมพเมื่อกองทัพพร้อม
-      if (S.eiffel && myArmy >= 7 && [1, 3, 5, 8].includes(prof.active) && rng.next() < 0.35) {
+      if (S.eiffel) {
         const boss = S.m.find(m => m.isBoss && m.hp > 0);
-        if (boss) {
+        const canReachEf = !!D.tribes[S.s[si].tribe].walkInWater || (tc && T.clear(tc.x, tc.y, S.eiffel.x, S.eiffel.y)) || S.b.some(b => b.k === "bridge" && b.done);
+        if (boss && canReachEf && myArmy >= 7 && myPow >= 7 && [1, 3, 5, 8].includes(prof.active) && rng.next() < 0.45) {
           for (const u of myArmyUnits.slice(0, 6)) if (!u.atk) u.atk = { k: "mon", id: boss.id };
-        } else if (S.eiffel.owner !== si && !this.isEnemy(si, S.eiffel.owner) === false) {
-          for (const u of myArmyUnits.slice(0, 4)) if (!u.dest) u.dest = [S.eiffel.x + (rng.next() - 0.5) * 40, S.eiffel.y + (rng.next() - 0.5) * 40];
+        } else if (!boss && !S.eiffel.sealed && canReachEf && S.eiffel.owner !== si && (S.eiffel.owner < 0 || this.isEnemy(si, S.eiffel.owner)) && (myArmy >= 4 || (S.eiffel.capSide === si && myArmy >= 1))) {
+          for (const u of myArmyUnits.slice(0, 4)) {
+            if (!u.atk && hypot(u.x - S.eiffel.x, u.y - S.eiffel.y) > 65) {
+              u.dest = [S.eiffel.x + (rng.next() - 0.5) * 45, S.eiffel.y + (rng.next() - 0.5) * 45];
+            }
+          }
         }
       }
 
-      const disadvantaged = myArmy + 1 < playerArmy || R.f < 60 || R.w < 60;
+      // เช็คความจำเป็นต้องสร้างสะพานเชื่อมแม่น้ำก่อนปั๊มทหารเผาไม้จนหมด!
+      const canSwimSide = !!D.tribes[S.s[si].tribe].walkInWater;
+      const hasUnfinishedBld = mb.some(b => !b.done);
+      const needBridgeNow = !canSwimSide && tc && pt && S.t > df.bridgeAt && S.b.filter(b => b.k === "bridge").length < 2 && !T.clear(tc.x, tc.y, pt.x, pt.y);
+      let bridgeBuiltThisTick = false;
+      if (needBridgeNow && !hasUnfinishedBld && this.afford(R, D.buildings.bridge.cost)) {
+        let best = null, bd = 1e9; const RV = T.RV, em = A.bridgeEdgeMargin, minSp = D.economy.buildMinSpacing + 6;
+        for (let i = 0; i < RV.length - 1; i++) for (let t = 0; t <= 1; t += 0.04) {
+          const x = RV[i][0] + (RV[i + 1][0] - RV[i][0]) * t, y = RV[i][1] + (RV[i + 1][1] - RV[i][1]) * t;
+          if (x < em || x > W - em || y < em || y > H - em) continue;
+          if (S.b.some(b => hypot(b.x - x, b.y - y) < minSp)) continue;
+          if (S.b.some(b => b.k === "bridge" && hypot(b.x - x, b.y - y) < 240)) continue;
+          if (S.m.some(m => m.hp > 0 && hypot(m.hx - x, m.hy - y) < (m.isBoss ? 300 : 190))) continue;
+          const d = hypot(x - tc.x, y - tc.y) + hypot(x - pt.x, y - pt.y);
+          if (d < bd) { bd = d; best = [x, y]; }
+        }
+        if (best) {
+          issue({ type: "build", side: si, k: "bridge", x: best[0], y: best[1] });
+          bridgeBuiltThisTick = true;
+        }
+      }
+      const saveWoodForBridge = needBridgeNow && !bridgeBuiltThisTick && !S.b.some(b => b.k === "bridge") && R.w < D.buildings.bridge.cost.w + 25;
+
+      // ซุนวู: ประเมินความได้เปรียบจากกำลังรบจริง (myPow vs foePow)
+      const disadvantaged = myPow < foePow * 0.85 || R.f < 60 || R.w < 60;
       prof.active = (disadvantaged || rng.next() < 0.30) ? prof.secondary : prof.primary;
 
-      if (!S.enemyScouted[si] && scouts < 1 && this.afford(R, D.units.scout.cost)) issue({ type: "train", side: si, k: "scout" });
+      if (!S.enemyScouted[si] && scouts < 1 && !S.q[si].civ.some(q => q.k === "scout") && !saveWoodForBridge && this.afford(R, D.units.scout.cost)) issue({ type: "train", side: si, k: "scout" });
 
       const wantWorkers = prof.active === 1 ? A.workersTarget + 3 : prof.active === 5 ? A.workersTarget + 2 : A.workersTarget + 1;
       if (workers < wantWorkers) issue({ type: "train", side: si, k: "worker" });
-      else if (R.v >= 20 && myArmyUnits.filter(u => u.k === "mage").length < 2) issue({ type: "train", side: si, k: "mage" });
-      else if (prof.active === 6 || prof.active === 8) issue({ type: "train", side: si, k: this.aiPick(si) });
-      else if (prof.active === 2 || prof.active === 4) issue({ type: "train", side: si, k: rng.next() < 0.55 ? "cav" : "archer" });
-      else issue({ type: "train", side: si, k: rng.next() < 0.6 ? this.aiPick(si) : ["sword", "archer", "cav"][(S.t / 2 % 3) | 0] });
+      else if (!saveWoodForBridge) {
+        if (R.v >= 20 && myArmyUnits.filter(u => u.k === "mage").length < 2) issue({ type: "train", side: si, k: "mage" });
+        else if (prof.active === 6 || prof.active === 8) issue({ type: "train", side: si, k: this.aiPick(si) });
+        else if (prof.active === 2 || prof.active === 4) issue({ type: "train", side: si, k: rng.next() < 0.55 ? "cav" : "archer" });
+        else issue({ type: "train", side: si, k: rng.next() < 0.6 ? this.aiPick(si) : ["sword", "archer", "cav"][(S.t / 2 % 3) | 0] });
+      }
 
       const [uc, um] = this.used(si), [cc, cm] = this.cap(si);
-      if (tc && !mb.some(b => !b.done)) {
+      if (tc && !hasUnfinishedBld && !bridgeBuiltThisTick && !saveWoodForBridge) {
         let need = uc >= cc - 1 ? "house" : um >= cm - 3 ? "barracks" : null;
         if (!need && !mb.some(b => b.k === "buff") && this.afford(R, D.buildings.buff.cost)) need = "buff";
         if (!need && mb.filter(b => b.k === "tower").length < 2 && this.afford(R, D.buildings.tower.cost)) need = "tower";
@@ -1726,28 +1823,32 @@ var AKRules = (() => {
         if (!need && !mb.some(b => b.k === "shield") && this.afford(R, D.buildings.shield.cost)) need = "shield";
         if (!need && mb.filter(b => b.k === "bomb").length < 2 && this.afford(R, D.buildings.bomb.cost)) need = "bomb";
         if (need && this.afford(R, D.buildings[need].cost)) {
-          const ang = mb.length * A.spiralAngle + S.t * A.spiralTime, r = A.spiralRadius + (mb.length % 3) * A.spiralRadiusStep, m = D.economy.buildEdgeMargin;
-          issue({ type: "build", side: si, k: need, x: Math.max(m, Math.min(W - m, tc.x + cos(ang) * r)), y: Math.max(m, Math.min(H - m, tc.y + sin(ang) * r)) });
+          const m = D.economy.buildEdgeMargin;
+          let bx, by;
+          if (need === "tower" || need === "bomb") {
+            // กลยุทธ์มองโกล & คุมคอขวด: วางหอคอยและกับดักระเบิดดักเส้นทางหน้าบ้าน/คอขวดสะพาน
+            const spread = (mb.filter(b => b.k === need).length % 2 === 0 ? 1 : -1) * 0.38;
+            const dist = need === "bomb" ? 245 : 185;
+            bx = Math.max(m, Math.min(W - m, tc.x + cos(fAng + spread) * dist));
+            by = Math.max(m, Math.min(H - m, tc.y + sin(fAng + spread) * dist));
+            if (T.isWater(bx, by)) {
+              bx = Math.max(m, Math.min(W - m, tc.x + cos(fAng + spread) * 130));
+              by = Math.max(m, Math.min(H - m, tc.y + sin(fAng + spread) * 130));
+            }
+          } else {
+            const ang = mb.length * A.spiralAngle + S.t * A.spiralTime, r = A.spiralRadius + (mb.length % 3) * A.spiralRadiusStep;
+            bx = Math.max(m, Math.min(W - m, tc.x + cos(ang) * r));
+            by = Math.max(m, Math.min(H - m, tc.y + sin(ang) * r));
+          }
+          issue({ type: "build", side: si, k: need, x: bx, y: by });
         }
       }
-      if (mb.some(b => b.k === "buff" && b.done) && rng.next() < A.upgradeChance * df.upgradeMult) {
+      if (!saveWoodForBridge && mb.some(b => b.k === "buff" && b.done) && rng.next() < A.upgradeChance * df.upgradeMult) {
         const ks = Object.keys(D.globalUpgrades); issue({ type: "upg", side: si, k: ks[(rng.next() * ks.length) | 0] });
       }
-      if (rng.next() < A.buildingUpgradeChance * df.upgradeMult) {
+      if (!saveWoodForBridge && rng.next() < A.buildingUpgradeChance * df.upgradeMult) {
         const cd = S.b.filter(b => b.side === si && b.done && D.buildingUpgrades.base[b.k] && b.lv < D.buildingUpgrades.maxLevel);
         if (cd.length) issue({ type: "bup", side: si, b: cd[(rng.next() * cd.length) | 0].id });
-      }
-      if (tc && pt && S.t > df.bridgeAt && S.b.filter(b => b.k === "bridge").length < 2 && !mb.some(b => !b.done) && this.afford(R, D.buildings.bridge.cost) && !T.clear(tc.x, tc.y, pt.x, pt.y)) {
-        let best = null, bd = 1e9; const RV = T.RV, em = A.bridgeEdgeMargin;
-        for (let i = 0; i < RV.length - 1; i++) for (let t = 0; t <= 1; t += 0.05) {
-          const x = RV[i][0] + (RV[i + 1][0] - RV[i][0]) * t, y = RV[i][1] + (RV[i + 1][1] - RV[i][1]) * t;
-          if (x < em || x > W - em || y < em || y > H - em) continue;
-          const d = hypot(x - tc.x, y - tc.y) + hypot(x - pt.x, y - pt.y);
-          if (d < bd) { bd = d; best = [x, y]; }
-        }
-        if (best && !S.b.some(b => b.k === "bridge" && hypot(b.x - best[0], b.y - best[1]) < 240)) {
-          issue({ type: "build", side: si, k: "bridge", x: best[0], y: best[1] });
-        }
       }
 
       const aiWorkers = mine.filter(u => u.k === "worker");
@@ -1757,6 +1858,7 @@ var AKRules = (() => {
       ));
       if (threatNearHome) {
         if (S.s[si].mode !== "def") issue({ type: "mode", side: si, m: "def" });
+        prof.stagingT = 0;
         if (aiKing) {
           const [foe] = this.near(S.u, aiKing.x, aiKing.y, o => this.isEnemy(si, o.side));
           if (foe && hypot(foe.x - aiKing.x, foe.y - aiKing.y) < 280) {
@@ -1772,18 +1874,32 @@ var AKRules = (() => {
         if (freeArch) issue({ type: "garrison", side: si, ids: [freeArch.id], b: openTower.id });
       }
 
+      // สงครามตัดเสบียง (Economic Raid): ส่งทหารม้า 1-2 ตัวป่วนคนงานศัตรูที่อยู่ไกลป้อม
+      if (prof.raidCd > 0) prof.raidCd = Math.max(0, prof.raidCd - df.trainInterval);
+      if (!threatNearHome && S.enemyScouted[si] && prof.raidCd <= 0 && S.t > df.firstAttack) {
+        const freeCavs = myArmyUnits.filter(u => u.k === "cav" && !u.atk && u.retreatT <= 0 && u.hp / u.mh > 0.75);
+        if (freeCavs.length >= 2) {
+          const exposedW = foeNonKing.find(w => w.k === "worker" && !S.b.some(b => b.side === foeSide && b.done && (b.k === "tower" || b.k === "tc") && hypot(b.x - w.x, b.y - w.y) < 180));
+          if (exposedW) {
+            for (const c of freeCavs.slice(0, 2)) c.atk = { k: "unit", id: exposedW.id };
+            prof.raidCd = 28;
+          }
+        }
+      }
+
       if (prof.regroupCd > 0) prof.regroupCd = Math.max(0, prof.regroupCd - df.trainInterval);
       if (S.s[si].mode === "atk") prof.waveT += df.trainInterval;
       else prof.waveT = 0;
 
       const avgHp = myArmy ? myArmyUnits.reduce((s, u) => s + u.hp / u.mh, 0) / myArmy : 1;
       const woundedRatio = myArmy ? myArmyUnits.filter(u => u.hp / u.mh < 0.5).length / myArmy : 0;
-      const needRetreat = avgHp < 0.58 || woundedRatio >= 0.45 || prof.waveT > 32 || (myArmy + 1 < playerArmy && prof.active !== 1);
+      const needRetreat = avgHp < 0.58 || woundedRatio >= 0.45 || prof.waveT > 32 || (myPow < foePow * 0.78 && prof.active !== 1);
       if (needRetreat) {
         if (S.s[si].mode === "atk") {
           issue({ type: "mode", side: si, m: "def" });
           prof.regroupCd = 22;
           prof.waveT = 0;
+          prof.stagingT = 0;
         }
         return;
       }
@@ -1792,24 +1908,45 @@ var AKRules = (() => {
       if (!S.enemyScouted[si] && S.t < 240) return;
       let shouldAtk = false, shouldDef = false;
       const act = prof.active;
-      if (act === 1) { shouldAtk = myArmy >= df.armyCap; shouldDef = myArmy < Math.max(4, df.armyCap - 3); }
-      else if (act === 2) { shouldAtk = myArmy >= 4; shouldDef = myArmy <= 2; }
+      if (act === 1) { shouldAtk = myArmy >= df.armyCap && myPow >= foePow * 0.9; shouldDef = myArmy < Math.max(4, df.armyCap - 3); }
+      else if (act === 2) { shouldAtk = myArmy >= 4 && myPow >= foePow * 0.75; shouldDef = myArmy <= 2; }
       else if (act === 3) {
         if (S.s[si].godReady) {
           const alt = mb.find(b => b.k === "altar" && b.done);
           if (alt) issue({ type: "summonGod", side: si, b: alt.id });
         }
-        shouldAtk = myArmy >= 6 || S.u.some(u => u.side === si && u.godT > 0); shouldDef = myArmy < 4;
+        shouldAtk = (myArmy >= 6 && myPow >= foePow * 0.85) || S.u.some(u => u.side === si && u.godT > 0); shouldDef = myArmy < 4;
       } else if (act === 4) {
         prof.feintTimer = (prof.feintTimer + df.trainInterval) % 42;
         shouldAtk = myArmy >= 5 && prof.feintTimer < 16; shouldDef = prof.feintTimer >= 16;
-      } else if (act === 5) { shouldAtk = myArmy >= 6; shouldDef = myArmy < 4; }
-      else if (act === 6) { shouldAtk = myArmy >= Math.max(5, playerArmy + 1); shouldDef = myArmy + 1 < playerArmy; }
-      else if (act === 7) { shouldAtk = myArmy >= 6 && playerArmy <= myArmy - 2; shouldDef = playerArmy >= myArmy; }
-      else { shouldAtk = myArmy >= Math.max(4, playerArmy); shouldDef = myArmy < 3; }
+      } else if (act === 5) { shouldAtk = myArmy >= 6 && myPow >= foePow * 0.85; shouldDef = myArmy < 4; }
+      else if (act === 6) { shouldAtk = myArmy >= 5 && myPow >= foePow * 1.05; shouldDef = myPow < foePow * 0.88; }
+      else if (act === 7) { shouldAtk = myArmy >= 6 && myPow >= foePow * 1.15; shouldDef = myPow < foePow; }
+      else { shouldAtk = myArmy >= 4 && myPow >= foePow * 0.9; shouldDef = myArmy < 3; }
 
-      if (shouldAtk && S.s[si].mode !== "atk") issue({ type: "mode", side: si, m: "atk" });
-      else if (shouldDef && S.s[si].mode !== "def") issue({ type: "mode", side: si, m: "def" });
+      // นโปเลียน (Concentration of Force): รวมพลที่จุด Staging Point ก่อนเคลื่อนทัพบุก
+      if (shouldAtk && S.s[si].mode !== "atk" && tc && myArmy >= 4) {
+        const sx = Math.max(90, Math.min(W - 90, tc.x + cos(fAng) * 185));
+        const sy = Math.max(90, Math.min(H - 90, tc.y + sin(fAng) * 185));
+        const stagedCount = myArmyUnits.filter(u => hypot(u.x - sx, u.y - sy) < 190).length;
+        if (stagedCount < Math.ceil(myArmy * 0.7) && prof.stagingT < 10) {
+          prof.stagingT += df.trainInterval;
+          for (const u of myArmyUnits) {
+            const nearUncapEf = S.eiffel && !S.eiffel.sealed && S.eiffel.owner !== si && hypot(u.x - S.eiffel.x, u.y - S.eiffel.y) < D.eiffel.captureRadius + 80;
+            if (!u.atk && !nearUncapEf && hypot(u.x - sx, u.y - sy) >= 165) {
+              u.dest = [sx + (rng.next() - 0.5) * 90, sy + (rng.next() - 0.5) * 90];
+            }
+          }
+          return;
+        }
+        prof.stagingT = 0;
+        issue({ type: "mode", side: si, m: "atk" });
+      } else if (shouldAtk && S.s[si].mode !== "atk") {
+        issue({ type: "mode", side: si, m: "atk" });
+      } else if (shouldDef && S.s[si].mode !== "def") {
+        prof.stagingT = 0;
+        issue({ type: "mode", side: si, m: "def" });
+      }
     }
     runAlerts(dt) {
       const { S, D } = this, A = D.alerts; S.alT -= dt; if (S.alT > 0) return; S.alT = 1; let at = null;
@@ -1882,6 +2019,7 @@ var AKRules = (() => {
       u.bearShieldT = Math.max(0, (u.bearShieldT || 0) - dt);
       u.wolfHowlT = Math.max(0, (u.wolfHowlT || 0) - dt);
       u.birdEyeT = Math.max(0, (u.birdEyeT || 0) - dt);
+      u.obeyT = Math.max(0, (u.obeyT || 0) - dt);
       u.markT = Math.max(0, u.markT - dt); if (u.markT <= 0) u.markStacks = 0;
       if (u.godT > 0) { u.godT = Math.max(0, u.godT - dt); if (u.godT === 0) { u.mh /= 2; u.hp = Math.min(u.hp, u.mh); } }
       if (u.hb !== null && this.bM.has(u.hb)) u.lv = this.bM.get(u.hb).lv;
@@ -1962,7 +2100,7 @@ var AKRules = (() => {
           }
           u.job = null;
         }
-        if (others === 0) {
+        if (others === 0 && S.t > 20) {
           u.soloT += dt;
           // บัพพลัง x2 เหลือคนเดียว 30 วิ ใช้ได้แค่ครั้งเดียวต่อรอบ (รีเซ็ตเมื่อมียูนิตเพิ่ม)
           if (!u.kingBuff && !u.kingBuffUsed && u.soloT >= D.king.soloBuffDelay) {
@@ -1976,7 +2114,7 @@ var AKRules = (() => {
             const foes = S.u.filter(o => this.isEnemy(u.side, o.side));
             for (let tr = 0; tr < 48; tr++) {
               const ang = this.rng.next() * Math.PI * 2;
-              const dist = 220 + this.rng.next() * 240;
+              const dist = 165 + this.rng.next() * 145;
               const rx = Math.max(160, Math.min(W - 160, u.x + cos(ang) * dist));
               const ry = Math.max(160, Math.min(H - 160, u.y + sin(ang) * dist));
               if (T.isWater(rx, ry) || T.riverDist(rx, ry) < 100) continue;
@@ -2044,22 +2182,46 @@ var AKRules = (() => {
       const K = Ku;
       if (u.k === "worker") { this.runWorker(u, dt, sd, home, sp, E, L); return; }
       if (u.k === "scout") {
-        // สร้างเสร็จออกไปสำรวจหาศัตรูทันที และหาเรื่อยๆ ไม่หยุด
-        const [es, ds] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : true));
-        if (es && ds < 90) {
-          if (this.mv(u, es.x, es.y, sp, dt, K.rg) && u.cd === 0) this.strike(u, es, K, tb, sd, L, C);
+        // หน่วยสอดแนมหลบเลี่ยงมอนสเตอร์ป่าและบอส ไม่เดินไปแจกชีวิตฟรี
+        const [nearM, dmS] = this.near(S.m, u.x, u.y);
+        if (nearM && dmS < (nearM.isBoss ? 255 : 155)) {
+          const dx = u.x - nearM.x, dy = u.y - nearM.y, dd = hypot(dx, dy) || 1;
+          let ex = Math.max(90, Math.min(W - 90, u.x + dx / dd * 110 + (-dy / dd) * 90));
+          let ey = Math.max(90, Math.min(H - 90, u.y + dy / dd * 110 + (dx / dd) * 90));
+          if (!tb.walkInWater && (T.isWater(ex, ey) || !T.clear(u.x, u.y, ex, ey))) {
+            ex = Math.max(90, Math.min(W - 90, u.x + dx / dd * 90 - (-dy / dd) * 120));
+            ey = Math.max(90, Math.min(H - 90, u.y + dy / dd * 90 - (dx / dd) * 120));
+          }
+          u.dest = [ex, ey];
+          this.mv(u, ex, ey, sp * 1.1, dt, 8);
           return;
         }
-        if (!u.dest || this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive + 12)) {
+        // หน่วยสอดแนมเน้นสำรวจ ไม่ไล่ฆ่าหรือโซโล่ทหาร (ป้องกันตัวเฉพาะระยะประชิด <36px เท่านั้น)
+        const [es, ds] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : true));
+        if (es && ds < 36) {
+          if (u.cd === 0) this.strike(u, es, K, tb, sd, L, C);
+          return;
+        }
+        // ป้องกันสอดแนมเดินติดตลิ่งแม่น้ำค้างเมื่อยังไม่มีสะพาน
+        const stuckAtBank = u.dest && (S.t - u.mvT > 1.1);
+        if (!u.dest || stuckAtBank || this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive + 12)) {
+          u.mvT = S.t;
+          const canCross = !!tb.walkInWater || S.b.some(b => b.k === "bridge" && b.done);
           const foeIdx = u.side === 0 ? (1 + ((this.rng.next() * S.numBots) | 0)) : 0;
           const eBase = S.startPts[foeIdx] || [W / 2, H / 2];
-          if (!S.enemyScouted[u.side] && this.rng.next() < 0.65) {
+          if (canCross && !S.enemyScouted[u.side] && this.rng.next() < 0.65) {
             u.dest = [
               Math.max(120, Math.min(W - 120, eBase[0] + (this.rng.next() - 0.5) * 420)),
               Math.max(120, Math.min(H - 120, eBase[1] + (this.rng.next() - 0.5) * 420))
             ];
           } else {
-            u.dest = [160 + this.rng.next() * (W - 320), 160 + this.rng.next() * (H - 320)];
+            let picked = null;
+            for (let tr2 = 0; tr2 < 14; tr2++) {
+              const rx = 160 + this.rng.next() * (W - 320), ry = 160 + this.rng.next() * (H - 320);
+              if (T.isWater(rx, ry)) continue;
+              if (canCross || T.clear(u.x, u.y, rx, ry)) { picked = [rx, ry]; break; }
+            }
+            u.dest = picked || [Math.max(120, Math.min(W - 120, u.x + (this.rng.next() - 0.5) * 320)), Math.max(120, Math.min(H - 120, u.y + (this.rng.next() - 0.5) * 320))];
           }
         }
         return;
@@ -2093,7 +2255,7 @@ var AKRules = (() => {
           if (this.mv(u, n.x, n.y, sp, dt, E.gatherReach)) {
             n.dig += dt; u.gt = n.dig; n.digBySide = u.side;
             if (u.side === 0) n.hitPlayer = S.t + 0.25;
-            if (n.dig >= this.gatherTime(u.side)) { n.dig = 0; u.gt = 0; const t = Math.min(L.carryBase + L.carryPerLevel * sd.up.carry, n.g); n.g -= t; u.carry = t; u.res = n.t; u.task = null; }
+            if (n.dig >= this.gatherTime(u.side)) { n.dig = 0; u.gt = 0; const t = n.t === "a" ? 1 : Math.min(L.carryBase + L.carryPerLevel * sd.up.carry, n.g); n.g -= t; u.carry = t; u.res = n.t; u.task = null; }
           }
         } else u.task = null;
         return;
@@ -2101,24 +2263,42 @@ var AKRules = (() => {
       if (u.dep !== null) {
         const b = this.bM.get(u.dep);
         if (!b) { u.dep = null; return; }
-        if (this.mv(u, b.x, b.y, sp, dt, E.soldierDepositReach)) { if (u.carry) { sd.res[u.res] += Math.round(u.carry * (1 + L.depositBonusPerLevel * ((b.lv || 1) - 1))); u.carry = 0; } u.dep = null; }
+        if (this.mv(u, b.x, b.y, sp, dt, E.soldierDepositReach)) {
+          if (u.carry) {
+            const gn = u.res === "a" ? u.carry : Math.round(u.carry * (1 + L.depositBonusPerLevel * ((b.lv || 1) - 1)));
+            sd.res[u.res] += gn;
+            if (u.res === "w") this.progQuest(u.side, "yellow", 1);
+            if (u.side === 0) { S.stat.g += gn; this.snd("coin"); this.ft(b.x, b.y - 34, "+" + gn + { f: "🍖", w: "🪵", s: "🪨", a: "🌸" }[u.res], "#fde68a"); }
+            u.carry = 0;
+          }
+          u.dep = null;
+        }
         return;
       }
       const [eu, d] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : true));
       const [em, dmMon] = this.near(S.m, u.x, u.y, m => !m.isBoss || hypot(m.x - u.x, m.y - u.y) < 150);
 
-      // AI ทหารรู้จักรักชีวิต (ทุกบอท side >= 1)
+      // AI ทหารรู้จักรักชีวิต + แสร้งถอยแบบมองโกลล่อเข้าหอคอย/ระเบิด (ทุกบอท side >= 1)
       if (u.side >= 1 && u.tw === null) {
         if (u.retreatT > 0) u.retreatT = Math.max(0, u.retreatT - dt);
         const hpRatio = u.hp / u.mh;
         const nearHome = home && hypot(u.x - home.x, u.y - home.y) < 230;
+        const pickSafeAnchor = () => {
+          const [tw] = this.near(S.b, u.x, u.y, b => b.side === u.side && b.done && (b.k === "tower" || b.k === "bomb"));
+          const anchor = tw || home;
+          if (!anchor) return null;
+          if (eu && tw) {
+            const dx = anchor.x - eu.x, dy = anchor.y - eu.y, dd = hypot(dx, dy) || 1;
+            return { x: Math.max(50, Math.min(W - 50, anchor.x + dx / dd * 42)), y: Math.max(50, Math.min(H - 50, anchor.y + dy / dd * 42)) };
+          }
+          return anchor;
+        };
         if (hpRatio < 0.35 && !nearHome) {
           u.retreatT = 6; u.atk = null;
         }
         if (u.retreatT > 0 && hpRatio < 0.72) {
-          const [safe] = this.near(S.b, u.x, u.y, b => b.side === u.side && b.done && (b.k === "tower" || b.k === "tc"));
-          const destB = safe || home;
-          if (destB) this.mv(u, destB.x, destB.y, sp * 1.1, dt, 35);
+          const destB = pickSafeAnchor();
+          if (destB) this.mv(u, destB.x, destB.y, sp * 1.1, dt, 30);
           return;
         }
         if (eu && d < 180 && !nearHome) {
@@ -2130,35 +2310,84 @@ var AKRules = (() => {
             }
           }
           if (foes >= allies + 2) {
-            const [safe] = this.near(S.b, u.x, u.y, b => b.side === u.side && b.done && (b.k === "tower" || b.k === "tc"));
-            const destB = safe || home;
-            if (destB) this.mv(u, destB.x, destB.y, sp, dt, 45);
+            const destB = pickSafeAnchor();
+            if (destB) this.mv(u, destB.x, destB.y, sp, dt, 38);
             return;
           }
         }
-        if ((u.k === "archer" || u.k === "mage") && eu && d < 55 && u.cd > 0.15) {
+        if ((u.k === "archer" || u.k === "mage") && eu && d < 65 && u.cd > 0.15) {
           const dx = u.x - eu.x, dy = u.y - eu.y, dd = hypot(dx, dy) || 1;
-          this.mv(u, Math.max(40, Math.min(W - 40, u.x + dx / dd * 75)), Math.max(40, Math.min(H - 40, u.y + dy / dd * 75)), sp, dt, 4);
+          this.mv(u, Math.max(40, Math.min(W - 40, u.x + dx / dd * 80)), Math.max(40, Math.min(H - 40, u.y + dy / dd * 80)), sp, dt, 4);
           return;
         }
       }
-      let tgt = null, stop = 0;
+      let tgt = null, stop = 0, flankMove = false;
       if (u.atk) {
         const t0 = this.ref(u.atk);
         if (t0 && t0.hp > 0) { tgt = t0; stop = K.rg + (u.atk.k === "bld" ? D.buildings[t0.k].sz : 0); } else u.atk = null;
       }
       if (!tgt) {
-        const by = u.by !== null ? this.uM.get(u.by) : undefined;
-        if (by && by.hp > 0 && this.isEnemy(u.side, by.side) && hypot(by.x - u.x, by.y - u.y) < C.retaliateRange) { tgt = by; stop = K.rg; }
-        else if (eu && d < C.aggroRange) { tgt = eu; stop = K.rg; }
-        else if (em && dmMon < C.aggroRange * 0.8) { tgt = em; stop = K.rg; }
-        else if (sd.mode === "atk") {
-          const [eb] = this.near(S.b, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.discoveredBy[0] : true)), t2 = eb || eu;
-          if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+        // ถ้าเพิ่งสั่งให้เดินหนี/กลับฐาน (obeyT > 0) ห้ามหิวคิลวิ่งไล่ตามศัตรูออกนอกระยะอาวุธ!
+        if (u.obeyT > 0) {
+          if (eu && d <= K.rg + 6) { tgt = eu; stop = K.rg; }
+        } else if (u.side >= 1) {
+          // กลยุทธ์ซุนวู (Focus Fire) + ฮันนิบาล คานเน (Cavalry Flanking Backline)
+          const scanR = u.k === "cav" ? C.aggroRange * 1.25 : Math.max(C.aggroRange, K.rg + 75);
+          let bestU = null, bestScore = 1e9;
+          for (const o of S.u) {
+            if (!this.isEnemy(u.side, o.side) || o.hp <= 0) continue;
+            const od = hypot(o.x - u.x, o.y - u.y);
+            if (od > scanR) continue;
+            let score = (o.hp / o.mh) * 120 + od * 0.45;
+            if (u.k === "cav") {
+              if (o.k === "archer" || o.k === "mage") score -= 95;
+              else if (o.k === "worker") score -= 75;
+              else if (o.k === "sword") score += 45;
+            } else if (o.k === "mage" || o.k === "archer") {
+              score -= 20;
+            }
+            if (score < bestScore) { bestScore = score; bestU = o; }
+          }
+          if (bestU) {
+            tgt = bestU;
+            stop = (u.k === "archer" || u.k === "mage") ? K.rg * 0.92 : K.rg;
+            if (u.k === "cav" && (bestU.k === "archer" || bestU.k === "mage" || bestU.k === "worker") && hypot(bestU.x - u.x, bestU.y - u.y) > 52) {
+              flankMove = true;
+            }
+          } else if (em && dmMon < C.aggroRange * 0.8) { tgt = em; stop = K.rg; }
+          else if (S.eiffel && !S.eiffel.sealed && S.eiffel.owner !== u.side && hypot(u.x - S.eiffel.x, u.y - S.eiffel.y) <= D.eiffel.captureRadius) {
+            // ยืนยึดหอไอเฟลให้ครบ 8 วิก่อนค่อยเคลื่อนทัพบุกฐานศัตรู
+          }
+          else if (sd.mode === "atk") {
+            const [eb] = this.near(S.b, u.x, u.y, o => this.isEnemy(u.side, o.side)), t2 = eb || eu;
+            if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+          }
+        } else {
+          const by = u.by !== null ? this.uM.get(u.by) : undefined;
+          if (by && by.hp > 0 && this.isEnemy(u.side, by.side) && hypot(by.x - u.x, by.y - u.y) < C.retaliateRange) { tgt = by; stop = K.rg; }
+          else if (eu && d < C.aggroRange) { tgt = eu; stop = K.rg; }
+          else if (em && dmMon < C.aggroRange * 0.8) { tgt = em; stop = K.rg; }
+          else if (sd.mode === "atk") {
+            const [eb] = this.near(S.b, u.x, u.y, o => this.isEnemy(u.side, o.side) && o.discoveredBy[0]), t2 = eb || eu;
+            if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+          }
         }
       }
-      if (tgt) { if (this.mv(u, tgt.x, tgt.y, sp, dt, stop) && u.cd === 0) this.strike(u, tgt, K, tb, sd, L, C); }
+      if (tgt) {
+        let tx = tgt.x, ty = tgt.y;
+        if (flankMove) {
+          const dx = tgt.x - u.x, dy = tgt.y - u.y, dd = hypot(dx, dy) || 1;
+          const fSign = (u.id % 2 ? 1 : -1);
+          tx = Math.max(40, Math.min(W - 40, tgt.x + (-dy / dd) * 42 * fSign));
+          ty = Math.max(40, Math.min(H - 40, tgt.y + (dx / dd) * 42 * fSign));
+        }
+        if (this.mv(u, tx, ty, sp, dt, stop) && u.cd === 0) this.strike(u, tgt, K, tb, sd, L, C);
+      }
       else {
+        // ถ้ายืนยึดหอไอเฟลอยู่ ห้ามเดินหนีกลับป้อมจนกว่าจะยึดเสร็จ!
+        if (S.eiffel && !S.eiffel.sealed && S.eiffel.owner !== u.side && hypot(u.x - S.eiffel.x, u.y - S.eiffel.y) <= D.eiffel.captureRadius) {
+          return;
+        }
         // ไม่พบศัตรู -> กระจายไปประจำการตามค่ายทหาร (ป้อมทหาร), หอคอย และปราสาท แบบคละเฉลี่ยเท่าๆ กัน
         const posts = S.b.filter(b => b.side === u.side && b.done && (b.k === "barracks" || b.k === "tower" || b.k === "tc"));
         const p = posts.length ? posts[u.id % posts.length] : home;
@@ -2171,10 +2400,13 @@ var AKRules = (() => {
     }
     runWorker(u, dt, sd, home, sp, E, L) {
       const { S, D, T } = this;
-      // คนงาน AI หวงชีวิต: หนีเมื่อศัตรูเข้าใกล้ (< 260px)
+      // คนงาน AI หวงชีวิต: หนีเฉพาะศัตรูที่อยู่ฝั่งเดียวกัน (ข้ามมาตีได้จริง) หรืออยู่ในระยะยิงธนู
       if (u.side >= 1) {
         const [foe, fd] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side));
-        if (foe && fd < 260) { u.fl = 2.5; }
+        if (foe && fd < 240 && (fd < 115 || T.clear(u.x, u.y, foe.x, foe.y) || D.tribes[S.s[foe.side].tribe].walkInWater)) {
+          u.fl = 2.5;
+          if (u.job !== null) { const jb = this.bM.get(u.job); if (jb && jb.bu === u.id) jb.bu = null; u.job = null; }
+        }
       }
       // คนงานโจมตีได้เฉพาะเมื่อถูกตีก่อน (ตอบโต้ผู้โจมตีถ้ายังอยู่ใกล้)
       if (u.by !== null) {
@@ -2196,7 +2428,15 @@ var AKRules = (() => {
         if (b && !b.done) {
           const isBridge = b.k === "bridge", reach = isBridge ? E.bridgeBuilderReach : b.k === "tc" ? 55 : E.builderReach;
           if (this.mv(u, b.x, (isBridge || b.k === "tc") ? b.y : b.y + 30, sp, dt, reach)) {
-            b.prog += dt; if (b.prog >= D.buildings[b.k].bt) { b.done = true; u.job = null; if (b.side === 0) this.snd("built"); }
+            b.prog += dt;
+            if (b.prog >= D.buildings[b.k].bt) {
+              b.done = true; u.job = null;
+              if (b.k === "bridge") {
+                this.say(b.side === 0 ? "BRIDGE_BUILT_PLAYER" : "BRIDGE_BUILT_ENEMY");
+                this.ev({ k: "alert", x: b.x, y: b.y, w: "bridge", loud: b.side !== 0 });
+              }
+              if (b.side === 0) this.snd("built");
+            }
           }
           return;
         }
@@ -2205,10 +2445,10 @@ var AKRules = (() => {
       if (u.carry) {
         if (dp && this.mv(u, dp.x, dp.y, sp, dt, E.depositReach)) {
           const gn = u.res === "a" ? u.carry : Math.round(u.carry * (1 + L.depositBonusPerLevel * ((dp.lv || 1) - 1)));
+          if (u.res === "w") this.progQuest(u.side, "yellow", 1);
           if (u.side === 0) {
             S.stat.g += gn; this.snd("coin");
             this.ft(dp.x, dp.y - 34, "+" + gn + { f: "🍖", w: "🪵", s: "🪨", a: "🌸" }[u.res], "#fde68a");
-            if (u.res === "w") this.progQuest(0, "yellow", 1);
           }
           sd.res[u.res] += gn; u.carry = 0; u.gt = 0;
         }
@@ -2348,14 +2588,15 @@ $('cf').onclick = e => { e.stopPropagation(); $('settingsMenu').classList.toggle
 document.addEventListener('pointerdown', e => {
   if (!$('settingsMenu').contains(e.target) && e.target !== $('cf')) $('settingsMenu').classList.remove('open');
 });
+if ($('verBadge')) $('verBadge').textContent = 'v' + DATA.version;
 const HELP_HTML = `
 <div style="text-align:left;font-size:13px;line-height:1.65;max-width:560px">
-  <div style="font-size:20px;font-weight:700;text-align:center;margin-bottom:8px;color:#fde68a">วิธีการเล่น Animal Kingdom v0.7.2</div>
+  <div style="font-size:20px;font-weight:700;text-align:center;margin-bottom:8px;color:#fde68a">วิธีการเล่น Animal Kingdom v${DATA.version}</div>
   <b>• แตะค้าง 0.25 วิแล้วลาก:</b> ตีกรอบเลือกกลุ่มทหารทันที (ปัดทันที = เลื่อนกล้อง) • <b>แตะ 2 ครั้งที่ยูนิต:</b> เลือกชนิดเดียวกันทั้งจอ!<br>
-  <b>• ปุ่มกลมขวาล่าง (สไตล์ ROV):</b> 👑 สกิลราชา (คูลดาวน์ 45 วิ) • ⚪/🛡️/🔥 สลับโหมดทัพ (อิสระ/ตั้งรับ/บุก) • 📣 รวมพลฉุกเฉิน<br>
+  <b>• ปุ่มกลมขวาล่าง (สไตล์ ROV):</b> 👑 สกิลราชา (คูลดาวน์ 45 วิ) • 🏰/🛡️/🔥 สลับโหมดทัพ (เฝ้าป้อม/ตั้งรับ/บุก) • 📣 รวมพลฉุกเฉิน<br>
+  <b>• ระบบชนะทางยูนิต:</b> 🗡 ทหารดาบ ชนะ 🐎 ทหารม้า • 🐎 ทหารม้า ชนะ 🏹 นักธนู • 🏹 นักธนู ชนะ 🗡 ทหารดาบ (ดาเมจ ×1.5)<br>
   <b>• หอไอเฟลพฤกษา &amp; บอสกลางแมพ 🗼🌿:</b> ปราบบอส 🐉 รับสมบัติใหญ่ (🌸+4, 💎+60, 🍖+120) และปลดผนึกหอไอเฟลให้ยืนยึด 8 วิ (เปิดแมพ + ได้แร่แวรูนต่อเนื่อง + เกราะทั้งเผ่า +15%)<br>
-  <b>• บอท 1–3 อาณาจักร:</b> เลือกได้ทั้งโหมด ⚔️ ตะลุมบอน (FFA ตีกันเองด้วย) และ 🤝 บอทรุมเรา<br>
-  <b>• โหมดย้ายปุ่ม 🛠️:</b> กด ⚙️ → 🛠️ เพื่อลากปุ่มส้มและปุ่มสกิลราชา แล้วกดบันทึก
+  <b>• บอท 1–3 อาณาจักร:</b> เลือกได้ทั้งโหมด ⚔️ ตะลุมบอน (FFA ตีกันเองด้วย) และ 🤝 บอทรุมเรา • กด ⚙️ → 🛠️ เพื่อย้ายตำแหน่งปุ่มกลม
 </div>`;
 $('mHelp').onclick = () => { $('settingsMenu').classList.remove('open'); openPause(true); };
 $('mSound').onclick = () => {
@@ -2495,12 +2736,12 @@ const CATS = {
     ['b', 'buff',     '🔮', 'แท่นบัพ']
   ],
   unit: [
-    ['t', 'worker', '👷', 'คนงาน'],
-    ['t', 'sword',  '🗡', 'ทหารดาบ'],
-    ['t', 'archer', '🏹', 'นักธนู'],
-    ['t', 'scout',  '🦅', 'หน่วยสอดแนม'],
-    ['t', 'cav',    '🐎', 'ทหารม้า'],
-    ['t', 'mage',   '🪄', 'นักเวทย์']
+    ['t', 'worker', '👷', 'คนงาน', 'เก็บ/สร้าง'],
+    ['t', 'sword',  '🗡', 'ทหารดาบ', 'ชนะ🐎'],
+    ['t', 'archer', '🏹', 'นักธนู', 'ชนะ🗡'],
+    ['t', 'scout',  '🦅', 'หน่วยสอดแนม', 'เปิดแมพ'],
+    ['t', 'cav',    '🐎', 'ทหารม้า', 'ชนะ🏹'],
+    ['t', 'mage',   '🪄', 'นักเวทย์', 'ดีบัฟ']
   ],
   item: [
     ['b', 'shield', '🛡', 'โล่พลังงาน'],
@@ -2517,13 +2758,14 @@ function closeSubBar() {
 }
 function toggleCat(cat) {
   if (ACTIVE_CAT === cat) { closeSubBar(); return; }
+  ui.sb = null;
   ACTIVE_CAT = cat;
   const sb = $('subBar'); sb.innerHTML = '';
-  for (const [type, k, emo, name] of CATS[cat]) {
+  for (const [type, k, emo, name, hint] of CATS[cat]) {
     const b = document.createElement('button');
     b.dataset.t = type; b.dataset.k = k;
     const cost = type === 't' ? DATA.units[k].cost : DATA.buildings[k].cost;
-    b.innerHTML = `${emo} ${name}<br>${ct(cost)}`;
+    b.innerHTML = `${emo} ${name}${hint ? ` <span class="rps-tag">(${hint})</span>` : ''}<br>${ct(cost)}`;
     b.onclick = () => {
       if (!S || S.over) return;
       if (type === 't') issue({ type: 'train', side: 0, k });
@@ -2570,7 +2812,10 @@ document.querySelectorAll('.tribe-card').forEach(btn => {
         box.classList.remove('open'); detailOpenFor = '';
       } else {
         const T = DATA.tribes[tr];
-        box.innerHTML = `<div style="font-size:16px;font-weight:700;color:#fde68a;margin-bottom:4px">${T.emoji} เผ่า${T.name}</div>
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:16px;font-weight:700;color:#fde68a">${T.emoji} เผ่า${T.name}</span>
+            <button type="button" onclick="$('tribeDetail').classList.remove('open')" style="border:0;border-radius:6px;background:rgba(255,255,255,0.16);color:#fff;padding:2px 8px;font-size:12px;cursor:pointer">✕ ปิด</button>
+          </div>
           <b>ความสามารถ:</b> ${T.ability}<br>
           <b>คุณสมบัติ:</b> ${T.traits}<br>
           <b>จุดเด่น:</b> ${T.pros}<br>
@@ -2601,7 +2846,13 @@ document.querySelectorAll('.bot-md').forEach(btn => {
     document.querySelectorAll('.bot-md').forEach(x => x.classList.toggle('selected', x.dataset.bm === BOT_MODE));
   };
 });
-$('btnStartGame').onclick = () => { SND.init(); initGame(SELECTED_TRIBE); };
+$('btnStartGame').onclick = () => { SND.init(); $('tribeDetail').classList.remove('open'); initGame(SELECTED_TRIBE); };
+$('rsSame').onclick = () => {
+  SND.init();
+  $('ov').style.display = 'none';
+  if (S) S.over = true;
+  initGame(SELECTED_TRIBE, MS);
+};
 $('rs').onclick = () => {
   $('ov').style.display = 'none';
   if (S) S.over = true;
@@ -2631,6 +2882,10 @@ const STR = {
   QUEST_YELLOW_BLESS_HP: '✨ ได้รับพร! ❤️ ฟื้นเลือดต่อเนื่อง (45 วิ)',
   BLESSING_END: 'พรเควสเหลืองหมดแล้ว — เริ่มทำเควสใหม่ได้!',
   GOD_NOT_READY: 'ต้องทำเควสแดงให้ครบ 3 ครั้งก่อน', GOD_NO_UNIT: 'ลากทหารเข้ามาใกล้แท่นบูชาก่อน', GOD_OK: '⛩ อัญเชิญเทพสำเร็จ!',
+  GOD_ENEMY: '⚠️ ศัตรูอัญเชิญร่างสถิตเทพลงสู่สนามรบ!',
+  BRIDGE_BUILT_PLAYER: '🌉 สร้างสะพานเชื่อมแม่น้ำสำเร็จแล้ว!',
+  BRIDGE_BUILT_ENEMY: '⚠️ ศัตรูสร้างสะพานเชื่อมแม่น้ำแล้ว! ระวังทัพบุก',
+  EIFFEL_CONTESTED_ENEMY: '⚠️ ศัตรูกำลังยืนยึดหอไอเฟลพฤกษากลางแมพ!',
   WEATHER_RAIN: '⛈️ ฝนตกหนัก! ความเร็วลดลง', WEATHER_FOG: '🌫️ หมอกลงจัด! ทัศนวิสัยลดลง',
   WEATHER_WIND: '💨 ลมแรง!', WEATHER_STORM: '⚡️ ฟ้าแลบสายฟ้า! ระวังฟ้าผ่า', WEATHER_TORNADO: '🌪️ ทอร์นาโดปรากฏแล้ว!',
   SKILL_CD: 'สกิลราชากำลังคูลดาวน์อยู่!',
@@ -2674,18 +2929,31 @@ function handle(evs) {
     }
     else if (e.k === 'ft') ft(e.x, e.y, e.txt, e.col);
     else if (e.k === 'say') { const t = STR[e.key]; say(typeof t === 'function' ? t(e.arg) : (t || e.key), e.err); }
-    else if (e.k === 'alert') { V.al = { x: e.x, y: e.y, t: S.t }; if (e.loud) say('⚠ ฐานถูกโจมตี! (ดูจุดแดงบนมินิแมพ)'); }
+    else if (e.k === 'alert') {
+      V.al = { x: e.x, y: e.y, t: S.t };
+      if (e.loud && (e.w === 'bld' || e.w === 'army')) say('⚠ ฐานถูกโจมตี! (ดูจุดแดงบนมินิแมพ)');
+    }
     else if (e.k === 'over') endGame(e.loser);
   }
 }
 function endGame(loser) {
   $('ovt').textContent = loser === 0 ? 'แพ้แล้ว…' : 'ชนะ! 🎉';
-  $('ovt').innerHTML += `<div style="font-size:14px;font-weight:400;margin-top:8px">เวลา ${(S.t / 60) | 0}:${String(S.t % 60 | 0).padStart(2, '0')} • ศัตรูที่ล้ม ${S.stat.k} • มอนสเตอร์ ${S.stat.m}</div>`;
+  const sideTags = [];
+  for (let i = 0; i < S.numSides; i++) {
+    const tb = DATA.tribes[S.s[i].tribe];
+    const lbl = i === 0 ? 'คุณ' : `บอท ${i}`;
+    sideTags.push(`${tb.emoji} ${lbl}: ${S.alive[i] ? '🏆 รอดชีวิต' : '💥 ล่มสลาย'}`);
+  }
+  $('ovt').innerHTML += `<div style="font-size:14px;font-weight:400;margin-top:8px;line-height:1.65">
+    เวลา ${(S.t / 60) | 0}:${String(S.t % 60 | 0).padStart(2, '0')} • กำจัดศัตรู ${S.stat.k} • ปราบมอนสเตอร์ ${S.stat.m}<br>
+    ทรัพยากรที่เก็บ ${Math.floor(S.stat.g)} • ครองหอไอเฟล ${Math.floor(S.stat.eiffelT || 0)} วิ<br>
+    <span style="font-size:12px;opacity:0.88">${sideTags.join(' · ')}</span>
+  </div>`;
   $('ov').style.display = 'flex';
 }
 
-function initGame(tr) {
-  MS = ((Math.random() * 9e8) | 0) + 1;
+function initGame(tr, keepSeed) {
+  MS = keepSeed || (((Math.random() * 9e8) | 0) + 1);
   sim = new Rules.Sim(DATA, { mapSeed: MS, tribe: tr, difficulty: DIFF, numBots: NUM_BOTS, botMode: BOT_MODE, palaceName: PALACE_NAME });
   S = sim.S; V.ft = []; V.proj = []; V.ptc = []; V.shake = 0; V.msg = ''; V.msgT = 0; V.al = null;
   ui = { sel: [], build: null, selm: 0, place: 1, sb: null }; zm = 1;
@@ -3009,6 +3277,11 @@ function draw() {
   if (S.eiffel) {
     g.fillStyle = S.eiffel.owner >= 0 ? SIDE_COLS[S.eiffel.owner % SIDE_COLS.length] : '#fde047';
     g.fillRect(q.mx + S.eiffel.x * q.r - 4, q.my + S.eiffel.y * q.r - 4, 8, 8);
+    if (S.eiffel.capProg > 0 && S.eiffel.capSide >= 0) {
+      g.strokeStyle = SIDE_COLS[S.eiffel.capSide % SIDE_COLS.length];
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(q.mx + S.eiffel.x * q.r, q.my + S.eiffel.y * q.r, 5 + (S.t * 8 % 5), 0, 7); g.stroke();
+    }
   }
   for (const b of S.b) {
     if (b.side !== 0 && !b.discoveredBy[0] && b.k !== 'bridge') continue;
@@ -3162,10 +3435,18 @@ function draw() {
     ui.sb = null; bp.style.display = 'none';
   }
 
-  // Badge on sub-bar unit buttons
+  // Badge & real-time affordability on sub-bar buttons
   document.querySelectorAll('#subBar button').forEach(b => {
     const k = b.dataset.k, t = b.dataset.t;
-    if (t === 't') b.dataset.n = [...S.q[0].civ, ...S.q[0].mil].filter(x => x.k === k).length;
+    if (t === 't') {
+      const U = DATA.units[k];
+      b.dataset.n = [...S.q[0].civ, ...S.q[0].mil].filter(x => x.k === k).length;
+      const hasCap = U.civ ? (uc + 1 <= cc) : (um + U.slot <= cm);
+      b.classList.toggle('lack', !sim.afford(R, U.cost) || !hasCap);
+    } else if (t === 'b') {
+      const B = DATA.buildings[k];
+      b.classList.toggle('lack', !sim.afford(R, B.cost));
+    }
     b.classList.toggle('on', t === 'b' && ui.build === k);
   });
 }
@@ -3196,6 +3477,7 @@ function tap(cx, cy) {
   if (!ui.sel.length) {
     const bb = S.b.find(b => b.side === 0 && b.done && (DATA.buildingUpgrades.base[b.k] || b.k === 'altar' || b.k === 'buff') && Math.hypot(b.x - x, b.y - y) < DATA.buildings[b.k].sz * 1.35);
     ui.sb = bb || null;
+    if (bb) closeSubBar();
   } else {
     issue({ type: 'move', side: 0, ids: ui.sel.slice(), x: Math.max(10, Math.min(W - 10, x)), y: Math.max(10, Math.min(H - 10, y)) });
     ui.sel = []; ui.selm = 0;
@@ -3331,7 +3613,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S &
 let last = 0, acc = 0;
 function loop(t) {
   const fdt = Math.min(0.1, (t - last) / 1000); last = t;
-  if (S && !S.over && !PZ) { acc += fdt; while (acc >= TICK) { sim.step(TICK); acc -= TICK; handle(sim.drain()); } }
+  // หยุดเวลาเกมทั้งหมดไว้ก่อนจนกว่าผู้เล่นจะแตะเลือกจุดสร้างปราสาทเสร็จ (ui.place === 0)!
+  if (S && !S.over && !PZ && ui.place === 0) { acc += fdt; while (acc >= TICK) { sim.step(TICK); acc -= TICK; handle(sim.drain()); } }
   V.msgT = Math.max(0, V.msgT - fdt);
   V.flashT = Math.max(0, V.flashT - fdt);
   V.shake = Math.max(0, V.shake - fdt * 28);
