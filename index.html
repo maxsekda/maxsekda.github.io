@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.8.2</title>
+<title>Animal Kingdom v0.8.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch
 
 /* TOP BAR */
 #top{
-  position:fixed; top:0; left:0; right:0; z-index:10;
+  position:fixed; top:0; left:0; right:0; z-index:25;
   display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 6px calc(10px + env(safe-area-inset-left,0px));
   pointer-events:none;
@@ -208,7 +208,9 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
   border:1px solid rgba(255,255,255,0.22); border-radius:14px;
   box-shadow:0 6px 18px rgba(0,0,0,0.45);
   pointer-events:auto; flex-wrap:nowrap; max-width:96vw; overflow-x:auto;
+  scrollbar-width:none;
 }
+#subBar::-webkit-scrollbar{display:none}
 #subBar.open{display:flex;}
 button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{touch-action:manipulation;}
 #subBar button{
@@ -333,7 +335,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 #tribeDetail{
   display:none; flex-shrink:0; max-width:min(560px, 92vw); width:100%;
-  background:rgba(15,23,42,0.95); border:1px solid #fde047;
+  background:rgba(15,23,42,0.98); border:1.5px solid #fde047;
   border-radius:12px; padding:10px 14px; text-align:left; font-size:12px; line-height:1.5;
 }
 #tribeDetail.open{display:block;}
@@ -383,8 +385,8 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <div id="top">
   <div id="topLeft">
-    <span class="stat-box" id="sWood">🪵 0</span>
-    <span class="stat-box" id="sStone">🪨 0</span>
+    <span class="stat-box" id="sWood">🌲 0</span>
+    <span class="stat-box" id="sStone">⛰️ 0</span>
     <span class="stat-box" id="sVaroon">💎 0</span>
     <span class="stat-box" id="sAnimone">🌸 0</span>
     <span class="stat-box" id="sFood">🍖 0</span>
@@ -501,13 +503,15 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   </div>
   <div id="bpBtns">
     <button id="bpu"></button>
+    <button id="bpGar" style="background:#0284c7;display:none"></button>
+    <button id="bpUngar" style="background:#d97706;display:none">⏬ ลงหอ</button>
     <button id="bpg" style="background:#dc2626;display:none">⛩ อัญเชิญเทพ</button>
   </div>
 </div>
 
 <script>
 window.AK_DATA = {
-  version: "0.8.2",
+  version: "0.8.5",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -584,7 +588,7 @@ window.AK_DATA = {
   globalUpgrades: {
     gather: { name: "ขุดไว",   emoji: "⛏", cost: { w: 60, s: 40 }, max: 3 },
     weapon: { name: "อาวุธ",   emoji: "⚔", cost: { f: 80, s: 60 }, max: 3 },
-    armor:  { name: "เกราะ",   emoji: "🪖", cost: { w: 50, s: 60 }, max: 3 },
+    armor:  { name: "เกราะ",   emoji: "🛡️", cost: { w: 50, s: 60 }, max: 3 },
     carry:  { name: "ถือของ",  emoji: "🎒", cost: { f: 50, w: 40 }, max: 3 }
   },
   levels: {
@@ -604,7 +608,10 @@ window.AK_DATA = {
     loadSize: 10, nodeLoadsMin: 5, nodeLoadsMax: 10, gatherReach: 24, depositReach: 36,
     soldierDepositReach: 40, builderReach: 6, bridgeBuilderReach: 148, moveArrive: 8,
     kingArrive: 3, buildMinSpacing: 85, buildEdgeMargin: 40, placeWorkers: 4,
-    resourceRespawnSeconds: 10 // ทรัพยากรเกิดใหม่ทุกๆ 10 วินาที
+    resourceRespawnSeconds: 360, // ทรัพยากรหน้าฐานเกิดใหม่ทุก 6 นาที
+    outpostWaveInterval: 270,    // ระลอกผลิบานนอกฐานทุก 4.5 นาที
+    outpostWaveClusters: 4,
+    outpostClusterRadius: 115
   },
   terrain: {
     riverHalfWidth: 58, wetDepth: 52, bridgeCover: 110, waterSpeedFactor: 0.1,
@@ -629,8 +636,8 @@ window.AK_DATA = {
     respawnSeconds: 600, // เกิดใหม่ทุกๆ 10 นาที
     territoryRadius: 175,
     safeSpawnDist: 450,
-    varoonDropChance: 0.45,
-    varoonDropAmount: 30,
+    varoonDropChance: 1.0,
+    varoonDropAmount: 15,
     hp: 140, dmg: 16, rg: 26, cd: 0.9, sp: 56,
     giantAntHp: 160, giantAntExplodeRatio: 0.25, giantAntExplodeDamage: 55
   },
@@ -646,7 +653,7 @@ window.AK_DATA = {
       [43, 62, 63]        // ระดับยาก
     ],
     difficulties: [
-      { name: "easy",   trainInterval: 4.5,  firstAttack: 240, armyCap: 9,  bridgeAt: 120, upgradeMult: 0.7 },
+      { name: "easy",   trainInterval: 6.0,  firstAttack: 300, armyCap: 7,  bridgeAt: 180, upgradeMult: 0.45 },
       { name: "normal", trainInterval: 2.2,  firstAttack: 160, armyCap: 13, bridgeAt: 80,  upgradeMult: 1.35 },
       { name: "hard",   trainInterval: 1.35, firstAttack: 110, armyCap: 18, bridgeAt: 55,  upgradeMult: 1.85 }
     ]
@@ -718,13 +725,14 @@ var AKRules = (() => {
       for (let j = 0; j < this.NY; j++) for (let i = 0; i < this.NX; i++) if (this.riverDist(i * this.CS + 20, j * this.CS + 20) < hw) this.WM[j * this.NX + i] = 1;
       return P;
     }
-    nearestRiverBank(x, y, offset = 95) {
+    nearestRiverBank(x, y, offset = 95, avoidPt = null, avoidR = 0) {
       let best = [x, y], bd = 1e9;
       for (let i = 0; i < this.RV.length - 1; i++) {
         const a = this.RV[i], b = this.RV[i + 1];
-        for (let t = 0; t <= 1; t += 0.1) {
+        for (let t = 0; t <= 1; t += 0.08) {
           const rx = a[0] + (b[0] - a[0]) * t, ry = a[1] + (b[1] - a[1]) * t;
-          if (rx < 120 || rx > this.W - 120 || ry < 120 || ry > this.H - 120) continue;
+          if (rx < 140 || rx > this.W - 140 || ry < 140 || ry > this.H - 140) continue;
+          if (avoidPt && hypot(rx - avoidPt[0], ry - avoidPt[1]) < avoidR) continue;
           const d = hypot(rx - x, ry - y);
           if (d < bd) { bd = d; best = [rx, ry]; }
         }
@@ -917,7 +925,7 @@ var AKRules = (() => {
           res: { f: D.startResources.f, w: D.startResources.w, s: D.startResources.s, v: 0, a: 0 },
           mode: "def", up,
           qYellow: 0, qRed: 0, yellowDone: false, redDone: false, godReady: false,
-          blessing: null, blessingT: 0
+          blessing: null, blessingT: 0, milKills: 0
         };
       };
       this.S = {
@@ -927,7 +935,7 @@ var AKRules = (() => {
         u: [], b: [], n: [], m: [], springs: [],
         s: sideTribes.map(mkSide),
         q: Array.from({ length: N }, () => ({ civ: [], mil: [] })),
-        stat: { k: 0, g: 0, m: 0, eiffelT: 0 }, fallOrder: [], lf: -99, pv: 0, aiT: 1, alT: 0, lastAl: -99, warned: false, pb: 0,
+        stat: { k: 0, g: 0, m: 0, eiffelT: 0 }, fallOrder: [], lf: -99, pv: 0, aiT: 1, alT: 0, lastAl: -99, lastWarNews: -99, waveT: D.economy.outpostWaveInterval, warned: false, pb: 0,
         nextUnit: 1, nextBld: 1, nextMon: 1,
         isNight: false, weather: "clear", weatherT: 0, nextWeatherT: 45, lightT: 0,
         tornado: null,
@@ -943,8 +951,14 @@ var AKRules = (() => {
       };
       this.S.aiProfile = this.S.aiProfiles[1];
       const S = this.S, P = T.genMap(rng, N);
+      // คำนวณตำแหน่งหอไอเฟลกลางแมพก่อน เพื่อกันไม่ให้จุดเกิดริมน้ำของคาปิบาราไปติดรังบอสมังกร
+      let ex = W / 2, ey = H / 2;
+      if (T.isWater(ex, ey) || T.riverDist(ex, ey) < 120) {
+        const bank = T.nearestRiverBank(ex + 180, ey, 135);
+        ex = bank[0]; ey = bank[1];
+      }
       for (let i = 0; i < N; i++) {
-        if (sideTribes[i] === "capybara") P[i] = T.nearestRiverBank(P[i][0], P[i][1], 100);
+        if (sideTribes[i] === "capybara") P[i] = T.nearestRiverBank(P[i][0], P[i][1], 100, [ex, ey], 560);
       }
       S.startPts = P;
       const safeLandNode = (x, y) => !T.isWater(x, y) && T.riverDist(x, y) > 95 && x > g.nodeEdgeMargin && y > g.nodeEdgeMargin && x < W - g.nodeEdgeMargin && y < H - g.nodeEdgeMargin;
@@ -1013,11 +1027,6 @@ var AKRules = (() => {
         else { n.g = (E.nodeLoadsMin + (rng.next() * (E.nodeLoadsMax - E.nodeLoadsMin + 1) | 0)) * E.loadSize; n.mg = n.g; }
       });
       // สร้างหอไอเฟลที่ถูกต้นไม้ยึดเกาะ (Overgrown Eiffel Tower) กลางแมพ + บอสผู้พิทักษ์
-      let ex = W / 2, ey = H / 2;
-      if (T.isWater(ex, ey) || T.riverDist(ex, ey) < 120) {
-        const bank = T.nearestRiverBank(ex + 180, ey, 135);
-        ex = bank[0]; ey = bank[1];
-      }
       S.eiffel = { x: ex, y: ey, sealed: true, owner: -1, capSide: -1, capProg: 0, varoonT: 0, bossRespawnT: 0 };
       S.n = S.n.filter(n => hypot(n.x - ex, n.y - ey) > 135);
       S.n.forEach((n, idx) => { n.id = idx; });
@@ -1090,6 +1099,9 @@ var AKRules = (() => {
       u.x = nx; u.y = ny; u.mvT = S.t; return false;
     }
     autoN(u, sd) {
+      // ถ้าคนงานเดินไปว่างอยู่ใกล้แร่อนิม่อน (🌸) ในระยะใกล้ ให้เก็บต่อเลย ไม่ยืนเมิน
+      const [nearAni, dAni] = this.near(this.S.n, u.x, u.y, o => o.t === "a" && o.g > 0 && this.T.clear(u.x, u.y, o.x, o.y));
+      if (nearAni && dAni < 115) return nearAni;
       const od = ["f", "w", "s"].sort((a, b) => sd.res[a] - sd.res[b]);
       for (const t of od) { const [n] = this.near(this.S.n, u.x, u.y, o => o.t === t && o.g > 0 && this.T.clear(u.x, u.y, o.x, o.y)); if (n) return n; }
       for (const t of od) { const [n] = this.near(this.S.n, u.x, u.y, o => o.t === t && o.g > 0); if (n) return n; }
@@ -1306,13 +1318,41 @@ var AKRules = (() => {
       this.runMonsters(dt);
       this.runAlerts(dt);
 
-      // ทรัพยากรเกิดใหม่ทุกๆ 10 นาที (600 วิ)
+      // ระบบทรัพยากร v0.8.5: ก้อนหน้าฐานโตช้า (6 นาที) + ระลอกผลิบานนอกฐานเป็นกลุ่ม 4 จุดทุก 4.5 นาที + โบนัสตอนฝนตก
+      const rainBoost = S.weather === "rain" ? 1.5 : 1;
+      const isHomeNode = nd => S.startPts.some(p => hypot(p[0] - nd.x, p[1] - nd.y) < 360) || S.b.some(b => b.k === "tc" && hypot(b.x - nd.x, b.y - nd.y) < 360);
       for (let i = S.n.length - 1; i >= 0; i--) {
         const n = S.n[i];
-        if (n.g <= 0 && n.respawnT <= 0) { n.respawnT = E.resourceRespawnSeconds; }
-        else if (n.g <= 0 && n.respawnT > 0) {
-          n.respawnT -= dt;
-          if (n.respawnT <= 0) { n.g = n.mg; n.dig = 0; n.digBySide = -1; n.hitPlayer = -9; }
+        if (n.g > 0) continue;
+        if (isHomeNode(n)) {
+          if (n.respawnT <= 0) n.respawnT = E.resourceRespawnSeconds;
+          else {
+            n.respawnT -= dt * ((n.t === "w" || n.t === "f") ? rainBoost : 1);
+            if (n.respawnT <= 0) { n.g = n.mg; n.dig = 0; n.digBySide = -1; n.hitPlayer = -9; }
+          }
+        }
+      }
+      S.waveT -= dt * (S.weather === "rain" ? 1.25 : 1);
+      if (S.waveT <= 0) {
+        S.waveT = E.outpostWaveInterval;
+        const depletedOut = S.n.filter(n => n.g <= 0 && !isHomeNode(n));
+        if (depletedOut.length) {
+          for (let i = depletedOut.length - 1; i > 0; i--) { const j = (this.rng.next() * (i + 1)) | 0; [depletedOut[i], depletedOut[j]] = [depletedOut[j], depletedOut[i]]; }
+          const centers = [];
+          for (const cand of depletedOut) {
+            if (centers.length >= E.outpostWaveClusters) break;
+            if (centers.some(c => hypot(c[0] - cand.x, c[1] - cand.y) < 250)) continue;
+            centers.push([cand.x, cand.y]);
+            for (const o of S.n) {
+              if (o.g <= 0 && hypot(o.x - cand.x, o.y - cand.y) <= E.outpostClusterRadius) {
+                o.g = o.mg; o.dig = 0; o.digBySide = -1; o.hitPlayer = -9; o.respawnT = 0;
+              }
+            }
+          }
+          if (centers.length) {
+            this.say("RES_BLOOM_WAVE");
+            this.ev({ k: "bloom", pts: centers });
+          }
         }
       }
       // มอนสเตอร์เกิดใหม่ทุกๆ 10 นาที
@@ -1324,6 +1364,15 @@ var AKRules = (() => {
       const dead = S.u.filter(u => u.hp <= 0);
       dead.forEach(d => {
         if (d.side !== 0) S.stat.k++;
+        // โบนัสสังหารในศึก: กำจัดทหารสายรบศัตรูครบทุก 5 ตัว รับ +5💎
+        if (d.k !== "worker" && typeof d.lastHitSide === "number" && S.s[d.lastHitSide] && this.isEnemy(d.lastHitSide, d.side)) {
+          const ks = S.s[d.lastHitSide];
+          ks.milKills = (ks.milKills || 0) + 1;
+          if (ks.milKills % 5 === 0) {
+            ks.res.v += 5;
+            if (d.lastHitSide === 0) { this.ft(d.x, d.y - 22, "+5💎 โบนัสศึก!", "#38bdf8"); this.snd("coin"); }
+          }
+        }
         if (d.visibleTo[0] || d.side === 0) { this.ft(d.x, d.y - 8, "💥", "#ffffff"); this.ev({ k: "burst", x: d.x, y: d.y, col: "#fde047", n: 7 }); }
       });
       S.u = S.u.filter(u => u.hp > 0); for (const d of dead) this.uM.delete(d.id);
@@ -1576,7 +1625,32 @@ var AKRules = (() => {
           this.pay(R, B.cost); this.addB(c.side, c.k, c.x, c.y, false); if (c.side === 0) this.snd("hammer");
         } else if (c.type === "move") for (const id of c.ids) { const u = this.uM.get(id); if (u) { u.dest = [c.x, c.y]; u.task = u.dep = null; u.atk = null; u.by = null; u.obeyT = 4.0; u.job = null; u.tw = u.twp = null; } }
         else if (c.type === "attack") for (const id of c.ids) { const u = this.uM.get(id); if (u && ((D.units[u.k] && D.units[u.k].dmg) || (u.k === "king" && u.kingBuff))) { u.atk = c.target; u.dest = null; u.task = u.dep = null; u.tw = u.twp = null; } }
-        else if (c.type === "gather") for (const id of c.ids) { const u = this.uM.get(id), nd = S.n[c.n]; if (u && nd && nd.g > 0) { u.task = nd.id; u.tl = nd.t; u.dest = null; u.atk = null; u.dep = null; u.job = null; u.tw = u.twp = null; } }
+        else if (c.type === "gather") for (const id of c.ids) { const u = this.uM.get(id), nd = S.n[c.n]; if (u && nd && nd.g > 0) { u.task = nd.id; u.an = null; u.tl = nd.t; u.dest = null; u.atk = null; u.dep = null; u.job = null; u.tw = u.twp = null; } }
+        else if (c.type === "autoGarrison") {
+          const b = this.bM.get(c.b);
+          if (!b || b.side !== c.side || b.k !== "tower" || !b.done) continue;
+          const free = D.combat.towerMaxGarrison - b.gar.length - S.u.filter(o => o.twp === b.id).length;
+          if (free <= 0) { if (c.side === 0) this.say("GAR_FULL", true); continue; }
+          const canSwim = !!D.tribes[S.s[c.side].tribe].walkInWater;
+          const [arch, ad] = this.near(S.u, b.x, b.y, u => u.side === c.side && u.k === "archer" && u.tw === null && u.twp === null && (canSwim || this.T.clear(u.x, u.y, b.x, b.y) || S.b.some(br => br.k === "bridge" && br.done)));
+          if (!arch || ad > 750) { if (c.side === 0) this.say("GAR_NO_ARCHER", true); continue; }
+          arch.twp = b.id; arch.dest = null; arch.task = arch.dep = null; arch.atk = null;
+          if (c.side === 0) this.say("GAR_SEND_OK");
+        } else if (c.type === "ungarrison") {
+          const b = this.bM.get(c.b);
+          if (!b || b.side !== c.side || b.k !== "tower") continue;
+          let released = 0;
+          S.u.forEach(u => {
+            if (u.side === c.side && (u.tw === b.id || u.twp === b.id)) {
+              u.tw = null; u.twp = null;
+              u.x = Math.max(40, Math.min(W - 40, b.x + ((released % 3) - 1) * 20));
+              u.y = Math.max(40, Math.min(H - 40, b.y + 34));
+              released++;
+            }
+          });
+          b.gar = [];
+          if (c.side === 0 && released > 0) this.say("UNGAR_OK");
+        }
         else if (c.type === "bup") {
           const b = this.bM.get(c.b); if (!b || !D.buildingUpgrades.base[b.k]) continue;
           if (b.lv >= D.buildingUpgrades.maxLevel) { if (c.side === 0) this.say("BUP_MAX", true); continue; }
@@ -1626,6 +1700,10 @@ var AKRules = (() => {
           const g = D.mapgen, x = Math.max(80, Math.min(W - 80, c.x)), y = Math.max(80, Math.min(H - 80, c.y));
           if (S.s[c.side].tribe === "capybara" && this.T.riverDist(x, y) > 155) {
             if (c.side === 0) this.say("ERR_CAPYBARA_RIVER", true);
+            continue;
+          }
+          if (S.eiffel && hypot(x - S.eiffel.x, y - S.eiffel.y) < 380) {
+            if (c.side === 0) this.say("ERR_TOO_CLOSE_BOSS", true);
             continue;
           }
           const minDist = S.numSides >= 3 ? 780 : g.minBaseDistance;
@@ -1814,8 +1892,23 @@ var AKRules = (() => {
         else issue({ type: "train", side: si, k: rng.next() < 0.6 ? this.aiPick(si) : ["sword", "archer", "cav"][(S.t / 2 % 3) | 0] });
       }
 
+      // AI สร้าง 📦 คลังเสบียง (store) นอกฐานเมื่อคนงานต้องเดินออกไปเก็บทรัพยากรไกลบ้าน (> 420px)
+      let storeBuiltThisTick = false;
+      if (tc && !hasUnfinishedBld && !bridgeBuiltThisTick && !saveWoodForBridge && S.t > 110 && mb.filter(b => b.k === "store").length < 2 && this.afford(R, D.buildings.store.cost)) {
+        const farWorker = mine.find(w => w.k === "worker" && w.an !== null && S.n[w.an] && S.n[w.an].g > 0 && !mb.some(b => (b.k === "tc" || b.k === "store") && hypot(b.x - S.n[w.an].x, b.y - S.n[w.an].y) < 420));
+        if (farWorker) {
+          const fn = S.n[farWorker.an], angS = atan2(tc.y - fn.y, tc.x - fn.x), m = D.economy.buildEdgeMargin;
+          const sx2 = Math.max(m, Math.min(W - m, fn.x + cos(angS) * 78));
+          const sy2 = Math.max(m, Math.min(H - m, fn.y + sin(angS) * 78));
+          if (!T.isWater(sx2, sy2) && !S.b.some(b => hypot(b.x - sx2, b.y - sy2) < D.economy.buildMinSpacing + 6)) {
+            issue({ type: "build", side: si, k: "store", x: sx2, y: sy2 });
+            storeBuiltThisTick = true;
+          }
+        }
+      }
+
       const [uc, um] = this.used(si), [cc, cm] = this.cap(si);
-      if (tc && !hasUnfinishedBld && !bridgeBuiltThisTick && !saveWoodForBridge) {
+      if (tc && !hasUnfinishedBld && !bridgeBuiltThisTick && !storeBuiltThisTick && !saveWoodForBridge) {
         let need = uc >= cc - 1 ? "house" : um >= cm - 3 ? "barracks" : null;
         if (!need && !mb.some(b => b.k === "buff") && this.afford(R, D.buildings.buff.cost)) need = "buff";
         if (!need && mb.filter(b => b.k === "tower").length < 2 && this.afford(R, D.buildings.tower.cost)) need = "tower";
@@ -1994,7 +2087,20 @@ var AKRules = (() => {
       const bearArm = ("bearShieldT" in tgt && tgt.bearShieldT > 0) ? 0.40 : 0;
       const finalDm = dm * Math.max(0.2, 1 - L.armorPerLevel * arm - eiffelArm) * (1 - bearArm);
       tgt.hp -= finalDm;
-      if (!("side" in tgt)) tgt.lastHitSide = u.side;
+      tgt.lastHitSide = u.side;
+      // ข่าวศึกบอทตีกันเองในโหมด 2–3 บอท FFA (คูลดาวน์ 40 วิ • เคารพ Fog of War)
+      if (isBld && tgt.k === "tc" && u.side >= 1 && tgt.side >= 1 && this.isEnemy(u.side, tgt.side) && S.botMode === "ffa" && S.numBots >= 2 && S.t - S.lastWarNews >= 40 && S.t - S.lastAl > 6) {
+        S.lastWarNews = S.t;
+        const knowAtt = S.enemyScouted[0] || S.b.some(b => b.side === u.side && b.discoveredBy[0]);
+        const knowDef = tgt.discoveredBy[0];
+        if (knowAtt && knowDef) {
+          const attName = D.tribes[S.s[u.side].tribe].name, defName = D.tribes[S.s[tgt.side].tribe].name;
+          this.ev({ k: "rawSay", txt: `⚔️ ศึกใหญ่! ทัพเผ่า${attName} กำลังบุกถล่มราชวังเผ่า${defName}!` });
+          this.ev({ k: "warPing", x: tgt.x, y: tgt.y });
+        } else {
+          this.ev({ k: "rawSay", txt: "⚔️ ได้ยินเสียงศึกใหญ่ปะทะกันจากแดนไกล! (ส่งสอดแนมไปสำรวจ)" });
+        }
+      }
       if (u.k === "mage" && !isBld) this.applyMageDebuff(u, tgt);
       S.lf = S.t; this.snd("hit");
       const showFx = u.side === 0 || tgt.side === 0 || tgt.visibleToPlayer || (u.visibleTo && u.visibleTo[0]);
@@ -2074,7 +2180,7 @@ var AKRules = (() => {
           const [dp] = this.near(S.b, u.x, u.y, o => o.side === u.side && o.done && (o.k === "tc" || o.k === "store"));
           if (dp && this.mv(u, dp.x, dp.y, sp, dt, E.depositReach)) {
             sd.res[u.res] += u.carry;
-            if (u.side === 0) { S.stat.g += u.carry; this.snd("coin"); this.ft(dp.x, dp.y - 34, "+" + u.carry + { f: "🍖", w: "🪵", s: "🪨", a: "🌸" }[u.res], "#fde68a"); }
+            if (u.side === 0) { S.stat.g += u.carry; this.snd("coin"); this.ft(dp.x, dp.y - 34, "+" + u.carry + { f: "🍖", w: "🌲", s: "⛰️", a: "🌸" }[u.res], "#fde68a"); }
             u.carry = 0;
           }
           return;
@@ -2241,6 +2347,7 @@ var AKRules = (() => {
           const R = K.rg * (L.towerRangeBase + L.towerRangePerLevel * (b.lv - 1)), [ee, dd] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side));
           if (ee && dd <= R && u.cd === 0) {
             ee.hp -= K.dmg * tb.dm * (1 + L.weaponPerLevel * sd.up.weapon) * (1 + L.towerDmgPerLevel * (b.lv - 1)) * this.rps(u, ee) * (1 - L.armorPerLevel * S.s[ee.side].up.armor);
+            ee.lastHitSide = u.side;
             ee.ht = S.t; S.lf = S.t; this.snd("hit"); ee.by = u.id; ee.fl = C.fleeSeconds; u.cd = K.cd; u.fx = C.lungeFxSeconds; u.tx = ee.x; u.ty = ee.y;
             if (u.side === 0 || ee.side === 0 || b.discoveredBy[0]) {
               this.ev({ k: "proj", kind: "arrow", x0: b.x, y0: b.y - 22, x1: ee.x, y1: ee.y - 6, tr: S.s[u.side].tribe });
@@ -2248,17 +2355,6 @@ var AKRules = (() => {
           }
           return;
         }
-      }
-      if (u.task !== null && !u.carry) {
-        const n = S.n[u.task];
-        if (n && n.g > 0) {
-          if (this.mv(u, n.x, n.y, sp, dt, E.gatherReach)) {
-            n.dig += dt; u.gt = n.dig; n.digBySide = u.side;
-            if (u.side === 0) n.hitPlayer = S.t + 0.25;
-            if (n.dig >= this.gatherTime(u.side)) { n.dig = 0; u.gt = 0; const t = n.t === "a" ? 1 : Math.min(L.carryBase + L.carryPerLevel * sd.up.carry, n.g); n.g -= t; u.carry = t; u.res = n.t; u.task = null; }
-          }
-        } else u.task = null;
-        return;
       }
       if (u.dep !== null) {
         const b = this.bM.get(u.dep);
@@ -2268,11 +2364,29 @@ var AKRules = (() => {
             const gn = u.res === "a" ? u.carry : Math.round(u.carry * (1 + L.depositBonusPerLevel * ((b.lv || 1) - 1)));
             sd.res[u.res] += gn;
             if (u.res === "w") this.progQuest(u.side, "yellow", 1);
-            if (u.side === 0) { S.stat.g += gn; this.snd("coin"); this.ft(b.x, b.y - 34, "+" + gn + { f: "🍖", w: "🪵", s: "🪨", a: "🌸" }[u.res], "#fde68a"); }
+            if (u.side === 0) { S.stat.g += gn; this.snd("coin"); this.ft(b.x, b.y - 34, "+" + gn + { f: "🍖", w: "🌲", s: "⛰️", a: "🌸" }[u.res], "#fde68a"); }
             u.carry = 0;
           }
           u.dep = null;
         }
+        return;
+      }
+      if (u.task !== null && !u.carry) {
+        const n = S.n[u.task];
+        if (n && n.g > 0) {
+          if (this.mv(u, n.x, n.y, sp, dt, E.gatherReach)) {
+            n.dig += dt; u.gt = n.dig; n.digBySide = u.side;
+            if (u.side === 0) n.hitPlayer = S.t + 0.25;
+            if (n.dig >= this.gatherTime(u.side)) {
+              n.dig = 0; u.gt = 0;
+              const t = n.t === "a" ? 1 : Math.min(L.carryBase + L.carryPerLevel * sd.up.carry, n.g);
+              n.g -= t; u.carry = t; u.res = n.t;
+              const [dpB] = this.near(S.b, u.x, u.y, o => o.side === u.side && o.done && (o.k === "tc" || o.k === "store"));
+              u.dep = dpB ? dpB.id : null;
+              if (n.g <= 0) u.task = null;
+            }
+          }
+        } else u.task = null;
         return;
       }
       const [eu, d] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : true));
@@ -2448,7 +2562,7 @@ var AKRules = (() => {
           if (u.res === "w") this.progQuest(u.side, "yellow", 1);
           if (u.side === 0) {
             S.stat.g += gn; this.snd("coin");
-            this.ft(dp.x, dp.y - 34, "+" + gn + { f: "🍖", w: "🪵", s: "🪨", a: "🌸" }[u.res], "#fde68a");
+            this.ft(dp.x, dp.y - 34, "+" + gn + { f: "🍖", w: "🌲", s: "⛰️", a: "🌸" }[u.res], "#fde68a");
           }
           sd.res[u.res] += gn; u.carry = 0; u.gt = 0;
         }
@@ -2487,10 +2601,10 @@ var AKRules = (() => {
 const DATA = window.AK_DATA, Rules = window.AKRules;
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
 let S = null, sim = null, cam = { x: 0, y: 0 }, dpr = 1, ui = { sel: [] }, MS = 0;
-const V = { ft: [], msg: '', msgT: 0, al: null, nightA: 0, buffKey: '', flashT: 0, proj: [], ptc: [], shake: 0 };
+const V = { ft: [], msg: '', msgT: 0, al: null, war: null, blooms: null, nightA: 0, buffKey: '', flashT: 0, proj: [], ptc: [], shake: 0 };
 const SIDE_COLS = ['#4ade80', '#ef4444', '#a855f7', '#38bdf8'];
 const W = DATA.world.W, H = DATA.world.H, TICK = DATA.world.tick;
-const RI = { f: '🍖', w: '🪵', s: '🪨', v: '💎', a: '🌸' }, NI = { w: '🌲', s: '🪨', f: '🍓', a: '🌸' };
+const RI = { f: '🍖', w: '🌲', s: '⛰️', v: '💎', a: '🌸' }, NI = { w: '🌲', s: '⛰️', f: '🍓', a: '🌸' };
 const QE = { worker: '👷', scout: '🦅', sword: '🗡', archer: '🏹', cav: '🐎', mage: '🪄' };
 let DIFF = 1, NUM_BOTS = 1, BOT_MODE = 'ffa', SELECTED_TRIBE = 'bear', PALACE_NAME = 'ราชวังของฉัน';
 let GAME_ACTIVE = false, PZ = 0, EDIT_LAYOUT = false, ACTIVE_CAT = null;
@@ -2865,10 +2979,14 @@ const STR = {
   ERR_TRAIN: 'ผลิตไม่ได้: ทรัพยากรหรือที่พักไม่พอ', ERR_OUTSIDE: 'วางนอกแผนที่ไม่ได้', ERR_RES: 'ทรัพยากรไม่พอ',
   ERR_SPACING: 'วางตรงนี้ไม่ได้ ชิดตึกอื่นเกินไป', ERR_NOWORKER: 'ไม่มีคนงานสร้าง',
   ERR_TOO_CLOSE_ENEMY: 'ใกล้ฐานศัตรูเกินไป! เลือกจุดที่ห่างออกไป',
+  ERR_TOO_CLOSE_BOSS: 'ใกล้รังบอสมังกรเกินไป! เลือกจุดที่ห่างจากหอไอเฟล',
   ERR_CAPYBARA_RIVER: 'เผ่าคาปิบาราต้องเริ่มต้นที่ริมน้ำเท่านั้น!',
   BUP_MAX: 'เลเวลสูงสุดแล้ว', BUP_RES: 'ทรัพยากรไม่พอสำหรับอัพเกรด', BUP_OK: a => 'อัพเกรดเป็น Lv' + a + ' สำเร็จ!',
   UPG_MAX: 'อัปเกรดสูงสุดแล้ว', UPG_RES: 'ทรัพยากรไม่พอสำหรับอัปบัพ', UPG_OK: 'อัปบัพสำเร็จ!',
   GAR_ARCHER_ONLY: 'เฉพาะนักธนูขึ้นหอได้', GAR_FULL: 'หอรับนักธนูได้สูงสุด 3 ตัว',
+  GAR_NO_ARCHER: 'ไม่มีนักธนูว่างในบริเวณใกล้เคียง', GAR_SEND_OK: '🏹 สั่งนักธนูวิ่งขึ้นประจำการบนหอคอยแล้ว!',
+  UNGAR_OK: '⏬ ปล่อยนักธนูลงจากหอคอยแล้ว!',
+  RES_BLOOM_WAVE: '🌱 แหล่งทรัพยากรอุดมสมบูรณ์ผลิบานขึ้นใหม่กลางแผนที่!',
   WARN_WATER: 'ข้ามแม่น้ำตรงๆ จะช้ามาก — สร้างสะพานดีกว่า',
   KING_DIED_PLAYER: 'ราชาสิ้นพระชนม์! พลเรือนขึ้นเป็นราชาแทน', KING_DIED_ENEMY: 'ศัตรูเปลี่ยนราชาใหม่',
   KING_SOLO_BUFF: '👑 ราชารอดคนเดียว! พลัง x2 นาน 30 วิ (เก็บของและโจมตีได้)',
@@ -2906,7 +3024,7 @@ function issue(c) {
   if (c.type === 'attack') {
     const isMon = S.m.includes(c.a), isBld = S.b.includes(c.a);
     c = { type: 'attack', side: c.side, ids: c.ids, target: { k: isMon ? 'mon' : isBld ? 'bld' : 'unit', id: c.a.id } };
-  } else if (c.type === 'bup' || c.type === 'garrison' || c.type === 'deposit' || c.type === 'summonGod') c = { ...c, b: c.b.id };
+  } else if (c.type === 'bup' || c.type === 'garrison' || c.type === 'autoGarrison' || c.type === 'ungarrison' || c.type === 'deposit' || c.type === 'summonGod') c = { ...c, b: c.b.id };
   sim.issue(c);
 }
 function spawnBurst(x, y, col, n = 10) {
@@ -2929,6 +3047,9 @@ function handle(evs) {
     }
     else if (e.k === 'ft') ft(e.x, e.y, e.txt, e.col);
     else if (e.k === 'say') { const t = STR[e.key]; say(typeof t === 'function' ? t(e.arg) : (t || e.key), e.err); }
+    else if (e.k === 'rawSay') say(e.txt, false);
+    else if (e.k === 'warPing') V.war = { x: e.x, y: e.y, t: S.t };
+    else if (e.k === 'bloom') V.blooms = { pts: e.pts, t: S.t };
     else if (e.k === 'alert') {
       V.al = { x: e.x, y: e.y, t: S.t };
       if (e.loud && (e.w === 'bld' || e.w === 'army')) say('⚠ ฐานถูกโจมตี! (ดูจุดแดงบนมินิแมพ)');
@@ -2975,8 +3096,25 @@ function clamp() {
   cam.x = f(cam.x, vw, W); cam.y = f(cam.y, vh, H);
 }
 function center() {
-  const k = sim.kingOf(0) || sim.home(0) || { x: S.startPts[0][0], y: S.startPts[0][1] }, z = Z();
-  cam.x = k.x - cv.width / z / 2; cam.y = k.y - cv.height / z / 2; clamp();
+  const k = sim.home(0) || sim.kingOf(0) || { x: S.startPts[0][0], y: S.startPts[0][1] }, z = Z();
+  cam.x = k.x - cv.width / z / 2; cam.y = k.y - cv.height / z * 0.42; clamp();
+}
+function drawRock(x, y, sz) {
+  const r = sz * 0.44;
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,0.22)';
+  g.beginPath(); g.ellipse(x, y + r * 0.72, r * 1.15, r * 0.42, 0, 0, 7); g.fill();
+  g.fillStyle = '#64748b'; g.strokeStyle = '#1e293b'; g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(x - r, y + r * 0.55); g.lineTo(x - r * 0.72, y - r * 0.55);
+  g.lineTo(x + r * 0.08, y - r * 0.85); g.lineTo(x + r * 0.88, y - r * 0.25);
+  g.lineTo(x + r, y + r * 0.55); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#94a3b8';
+  g.beginPath();
+  g.moveTo(x - r * 0.62, y - r * 0.42); g.lineTo(x + r * 0.06, y - r * 0.74);
+  g.lineTo(x + r * 0.45, y - r * 0.15); g.lineTo(x - r * 0.25, y + r * 0.05);
+  g.closePath(); g.fill();
+  g.restore();
 }
 function E(t, x, y, s) { g.font = s + 'px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif'; g.fillText(t, x, y); }
 function bar(x, y, w, f, c) { g.fillStyle = '#222'; g.fillRect(x - w / 2, y, w, 4); g.fillStyle = c; g.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, f)), 4); }
@@ -3084,7 +3222,8 @@ function draw() {
     const playerHit = n.hitPlayer > S.t;
     const sh = playerHit ? Math.sin(S.t * 40) * 3 : 0;
     const sz = n.t === 'a' ? 24 : 20 + 14 * n.g / n.mg;
-    E(NI[n.t], n.x + sh, n.y, sz);
+    if (n.t === 's') drawRock(n.x + sh, n.y, sz);
+    else E(NI[n.t], n.x + sh, n.y, sz);
     if (n.digBySide === 0 && n.g < n.mg) bar(n.x, n.y + sz * 0.6, 28, n.g / n.mg, '#fbbf24');
     if (playerHit) E('✨', n.x + 9, n.y - 12, 14);
   }
@@ -3213,7 +3352,7 @@ function draw() {
   if (ui.place > 0 && S.startPts && S.startPts[0]) {
     g.strokeStyle = '#4ade80'; g.lineWidth = 4; g.setLineDash([12, 8]);
     g.beginPath(); g.arc(S.startPts[0][0], S.startPts[0][1], 140, 0, 7); g.stroke(); g.setLineDash([]);
-    E(S.s[0].tribe === 'capybara' ? '📍 แตะริมน้ำเพื่อตั้งฐาน' : '📍 แตะพื้นเพื่อตั้งฐาน', S.startPts[0][0], S.startPts[0][1] - 155, 16);
+    E(S.s[0].tribe === 'capybara' ? '📍 แตะริมน้ำเพื่อตั้งฐาน' : '📍 แตะพื้นเพื่อตั้งฐาน', S.startPts[0][0], S.startPts[0][1] + 158, 16);
   }
   if (ui.build && ui.mx != null) { g.globalAlpha = 0.55; E(DATA.buildings[ui.build].emoji, ui.mx, ui.my, DATA.buildings[ui.build].sz * 1.5); g.globalAlpha = 1; }
   // กรอบขอบแผนที่ชัดเจน & ปิด clip โลก
@@ -3305,6 +3444,11 @@ function draw() {
   }
   g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(q.mx + cam.x * q.r, q.my + cam.y * q.r, cv.width / z * q.r, cv.height / z * q.r);
   if (V.al && S.t - V.al.t < 5) { g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(q.mx + V.al.x * q.r, q.my + V.al.y * q.r, 5 + (S.t * 10 % 6), 0, 7); g.stroke(); }
+  if (V.war && S.t - V.war.t < 7) { g.strokeStyle = '#fb923c'; g.lineWidth = 2; g.beginPath(); g.arc(q.mx + V.war.x * q.r, q.my + V.war.y * q.r, 5 + (S.t * 8 % 6), 0, 7); g.stroke(); }
+  if (V.blooms && S.t - V.blooms.t < 8) {
+    g.strokeStyle = '#4ade80'; g.lineWidth = 2;
+    for (const [bx, by] of V.blooms.pts) { g.beginPath(); g.arc(q.mx + bx * q.r, q.my + by * q.r, 4 + (S.t * 7 % 5), 0, 7); g.stroke(); }
+  }
   // แถบไอคอนศัตรูขนาดกะทัดรัดติดขอบบนมินิแมพ (แทนกล่องข้อความแยก)
   const botTags = [];
   for (let si = 1; si < S.numSides; si++) {
@@ -3324,8 +3468,8 @@ function draw() {
 
   // UPDATE HUD
   const R = S.s[0].res, [uc, um] = sim.used(0), [cc, cm] = sim.cap(0), sd0 = S.s[0];
-  $('sWood').textContent   = '🪵 ' + Math.floor(R.w);
-  $('sStone').textContent  = '🪨 ' + Math.floor(R.s);
+  $('sWood').textContent   = '🌲 ' + Math.floor(R.w);
+  $('sStone').textContent  = '⛰️ ' + Math.floor(R.s);
   $('sVaroon').textContent = '💎 ' + Math.floor(R.v);
   $('sAnimone').textContent= '🌸 ' + Math.floor(R.a);
   $('sFood').textContent   = '🍖 ' + Math.floor(R.f);
@@ -3382,26 +3526,35 @@ function draw() {
   }
   else $('qQueue').style.display = 'none';
 
+  // คำนวณระยะขอบล่างอัตโนมัติตามสถานะพับ/เปิดเมนู เพื่อไม่ให้แถบสถานะหรือแผงตึกลอยค้างกลางอากาศตอนพับเมนู!
+  const isCol = $('cmdDock').classList.contains('collapsed');
+  const isSub = !isCol && $('subBar').classList.contains('open');
+  const baseBot = isCol ? 36 : (isSub ? 126 : 60);
+
   ui.sel = ui.sel.filter(id => S.u.some(u => u.id === id));
-  if (ui.sel.length) {
-    $('selInfo').style.bottom = $('subBar').classList.contains('open')
-      ? 'calc(132px + env(safe-area-inset-bottom,0px))'
-      : 'calc(70px + env(safe-area-inset-bottom,0px))';
-    $('selTxt').textContent = `เลือก ${ui.sel.length} ตัว • แตะพื้น/ลากสั่ง`;
+  const showSelBar = !!(ui.build || ui.sel.length);
+  if (showSelBar) {
+    $('selInfo').style.bottom = `calc(${baseBot}px + env(safe-area-inset-bottom,0px))`;
+    $('selTxt').textContent = ui.build
+      ? `🏗️ กำลังจะวาง ${DATA.buildings[ui.build].name} • แตะพื้นเพื่อสร้าง`
+      : `เลือก ${ui.sel.length} ตัว • แตะเป้าหมาย/ลากสั่ง`;
     $('selInfo').style.display = 'flex';
   } else $('selInfo').style.display = 'none';
 
-  // แผงสิ่งก่อสร้าง / แท่นบัพ
+  if (rbc) rbc.style.bottom = `calc(${baseBot + (showSelBar ? 38 : 6)}px + env(safe-area-inset-bottom,0px))`;
+
+  // แผงสิ่งก่อสร้าง / แท่นบัพ / หอคอย
   const sb = ui.sb, bp = $('bp');
   if (sb && S.b.includes(sb)) {
     const B = DATA.buildings[sb.k];
+    bp.style.bottom = `calc(${baseBot + (showSelBar ? 38 : 2)}px + env(safe-area-inset-bottom,0px))`;
     bp.style.display = 'flex';
     $('bpt').textContent = `${B.emoji} ${sb.k === 'tc' ? S.palaceName : B.name}` + (DATA.buildingUpgrades.base[sb.k] ? ` Lv${sb.lv}/3` : '');
     const btns = $('bpBtns');
     if (sb.k === 'buff') {
       const nextKey = sb.id + ':' + Object.keys(DATA.globalUpgrades).map(k => sd0.up[k]).join(',');
       $('bpd').textContent = 'เลือกอัปบัพ (สูงสุด 3 ระดับ)';
-      $('bpu').style.display = 'none'; $('bpg').style.display = 'none';
+      $('bpu').style.display = 'none'; $('bpg').style.display = 'none'; $('bpGar').style.display = 'none'; $('bpUngar').style.display = 'none';
       if (V.buffKey !== nextKey) {
         V.buffKey = nextKey;
         btns.querySelectorAll('.buff-up-btn').forEach(x => x.remove());
@@ -3418,15 +3571,25 @@ function draw() {
     } else {
       if (V.buffKey) { V.buffKey = ''; btns.querySelectorAll('.buff-up-btn').forEach(x => x.remove()); }
       if (DATA.buildingUpgrades.base[sb.k]) {
-        $('bpd').textContent = sb.k === 'tc' ? 'อัปเกรดด้วย 🌸 เพิ่มบัฟเผ่า' : 'อัปเกรดสิ่งก่อสร้าง';
+        $('bpd').textContent = sb.k === 'tc' ? 'อัปเกรดด้วย 🌸 เพิ่มบัฟเผ่า' : (sb.k === 'tower' ? `ประจำการนักธนูบนหอคอย (${sb.gar.length}/3)` : 'อัปเกรดสิ่งก่อสร้าง');
         const cost = sim.buildingUpgradeCost(sb);
         $('bpu').style.display = 'inline-block';
         $('bpu').disabled = sb.lv >= 3;
         $('bpu').textContent = sb.lv >= 3 ? 'MAX' : '⬆ อัพเกรด ' + ct(cost);
         $('bpg').style.display = 'none';
+        if (sb.k === 'tower') {
+          const incoming = S.u.filter(u => u.side === 0 && u.twp === sb.id).length;
+          const tot = sb.gar.length + incoming;
+          $('bpGar').style.display = 'inline-block';
+          $('bpGar').disabled = tot >= DATA.combat.towerMaxGarrison;
+          $('bpGar').textContent = `🏹 ขึ้นหอ (${sb.gar.length}/${DATA.combat.towerMaxGarrison})`;
+          $('bpUngar').style.display = (sb.gar.length > 0 || incoming > 0) ? 'inline-block' : 'none';
+        } else {
+          $('bpGar').style.display = 'none'; $('bpUngar').style.display = 'none';
+        }
       } else {
         $('bpd').textContent = sb.k === 'altar' ? 'ทำเควสแดงครบ 3 ครั้งแล้วลากทหารมาอัญเชิญเทพ' : '';
-        $('bpu').style.display = 'none';
+        $('bpu').style.display = 'none'; $('bpGar').style.display = 'none'; $('bpUngar').style.display = 'none';
         $('bpg').style.display = (sb.k === 'altar' && sd0.godReady) ? 'inline-block' : 'none';
       }
     }
@@ -3471,7 +3634,7 @@ function tap(cx, cy) {
     const k = ui.build, B = DATA.buildings[k]; ui.build = null;
     if (k === 'bridge' && sim.T.riverDist(x, y) >= 35) say('สะพานต้องวางบนแม่น้ำ', true);
     else if (k !== 'bridge' && sim.T.isWater(x, y)) say('วางบนน้ำไม่ได้', true);
-    else issue({ type: 'build', side: 0, k, x, y });
+    else { issue({ type: 'build', side: 0, k, x, y }); say('กำลังวาง ' + B.name); }
     return;
   }
   if (!ui.sel.length) {
@@ -3479,7 +3642,14 @@ function tap(cx, cy) {
     ui.sb = bb || null;
     if (bb) closeSubBar();
   } else {
-    issue({ type: 'move', side: 0, ids: ui.sel.slice(), x: Math.max(10, Math.min(W - 10, x)), y: Math.max(10, Math.min(H - 10, y)) });
+    // รองรับการแตะเลือกคนงาน/ทหารก่อน -> เลื่อนจอ -> แล้วแตะที่แร่อนิม่อน (🌸), ทรัพยากร, ศัตรู, มอนสเตอร์ หรือหอคอยได้เลย!
+    const t = target(x, y), ids = ui.sel.slice();
+    if (t && t.n != null) { issue({ type: 'gather', side: 0, ids, n: t.n }); say('สั่งไปเก็บทรัพยากร'); }
+    else if (t && t.a) { issue({ type: 'attack', side: 0, ids, a: t.a }); say('สั่งโจมตี'); }
+    else if (t && t.tw && ids.some(id => sim.unit(id)?.k === 'archer')) { issue({ type: 'garrison', side: 0, ids, b: t.tw }); }
+    else if (t && t.alt) { issue({ type: 'move', side: 0, ids, x: t.alt.x, y: t.alt.y }); ui.sb = t.alt; closeSubBar(); }
+    else if (t && t.tc && ids.some(id => sim.unit(id)?.carry)) { issue({ type: 'deposit', side: 0, ids, b: t.tc }); }
+    else issue({ type: 'move', side: 0, ids, x: Math.max(10, Math.min(W - 10, x)), y: Math.max(10, Math.min(H - 10, y)) });
     ui.sel = []; ui.selm = 0;
   }
 }
@@ -3574,8 +3744,14 @@ cv.addEventListener('pointerup', e => {
     ui.sel = [];
   } else if (ud) {
     const tapped = sim.unit(ud.ids[0]);
+    const [tx, ty] = wpt(e.clientX, e.clientY);
     const now = Date.now();
-    if (tapped && lastUnitTap.k === tapped.k && (now - lastUnitTap.t) < 380) {
+    const isDbl = tapped && lastUnitTap.k === tapped.k && (now - lastUnitTap.t) < 380;
+    const nearB = !isDbl ? S.b.find(b => b.side === 0 && b.done && (DATA.buildingUpgrades.base[b.k] || b.k === 'altar' || b.k === 'buff') && Math.hypot(b.x - tx, b.y - ty) < DATA.buildings[b.k].sz * 0.88) : null;
+    if (nearB && (!tapped || Math.hypot(nearB.x - tx, nearB.y - ty) < Math.hypot(tapped.x - tx, tapped.y - ty) * 1.15)) {
+      ui.sb = nearB; ui.sel = []; closeSubBar();
+      lastUnitTap = { k: '', t: 0 };
+    } else if (isDbl) {
       const z = Z(), vx0 = cam.x, vy0 = cam.y, vx1 = cam.x + cv.width / z, vy1 = cam.y + cv.height / z;
       ui.sel = S.u.filter(u => u.side === 0 && u.k === tapped.k && u.x >= vx0 && u.x <= vx1 && u.y >= vy0 && u.y <= vy1).map(u => u.id);
       const uName = tapped.k === 'king' ? 'ราชา' : DATA.units[tapped.k].name;
@@ -3604,10 +3780,22 @@ function openPause(isHelp) {
 }
 $('pzb').onclick = () => { PZ = 0; if (SND.m) SND.m.gain.value = SND.mu ? 0 : 0.45; $('pz').style.display = 'none'; };
 $('bpu').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'bup', side: 0, b: ui.sb }); };
+$('bpGar').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'autoGarrison', side: 0, b: ui.sb }); };
+$('bpUngar').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'ungarrison', side: 0, b: ui.sb }); };
 $('bpg').onclick = () => { if (ui.sb && S && !S.over) issue({ type: 'summonGod', side: 0, b: ui.sb }); };
 $('bpx').onclick = () => { ui.sb = null; };
 $('btnRebuildCastle').onclick = () => { if (S && !S.over) issue({ type: 'rebuildCastle', side: 0 }); };
-$('selClr').onclick = () => { ui.sel = []; ui.selm = 0; };
+$('selClr').onclick = () => {
+  if (ui.build) { ui.build = null; say('ยกเลิกการวางสิ่งก่อสร้างแล้ว'); }
+  ui.sel = []; ui.selm = 0;
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S && !S.over) {
+    if (ui.build) { ui.build = null; say('ยกเลิกการวางสิ่งก่อสร้างแล้ว'); }
+    else if (ui.sel.length) { ui.sel = []; ui.selm = 0; }
+    else if (ui.sb) { ui.sb = null; }
+  }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && GAME_ACTIVE) openPause(false); });
 
 let last = 0, acc = 0;
