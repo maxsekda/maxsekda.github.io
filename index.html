@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.8.5</title>
+<title>Animal Kingdom v0.8.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,30 +48,46 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch
 #topLeft::-webkit-scrollbar{display:none}
 .stat-box{
   display:inline-flex; align-items:center; gap:4px;
-  background:rgba(255,249,240,0.92);
-  color:#1d261f; border:1px solid var(--line);
-  border-radius:8px; padding:3px 7px;
+  background:linear-gradient(180deg, rgba(255,252,245,0.96), rgba(236,229,214,0.94));
+  color:#1d261f; border:1px solid rgba(255,255,255,0.55); border-bottom:2px solid rgba(0,0,0,0.22);
+  border-radius:9px; padding:3px 8px;
   font-size:12px; font-weight:700; white-space:nowrap;
-  box-shadow:0 1px 4px rgba(0,0,0,0.18);
+  box-shadow:0 2px 6px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.65);
 }
 @media (prefers-color-scheme:dark){
-  .stat-box{background:rgba(27,37,47,0.92); color:#e8eef3;}
+  .stat-box{
+    background:linear-gradient(180deg, rgba(38,51,66,0.94), rgba(20,28,38,0.96));
+    color:#f1f5f9; border:1px solid rgba(255,255,255,0.16); border-bottom:2px solid rgba(0,0,0,0.55);
+    box-shadow:0 3px 8px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
 }
+#sWood{border-left:3px solid #22c55e;}
+#sStone{border-left:3px solid #94a3b8;}
+#sVaroon{border-left:3px solid #38bdf8;}
+#sAnimone{border-left:3px solid #f472b6;}
+#sFood{border-left:3px solid #f97316;}
+#sWorker{border-left:3px solid #eab308;}
+#sArmy{border-left:3px solid #ef4444;}
 .stat-gap{width:8px; flex:0 0 8px;}
 
 #topRight{display:flex; align-items:center; gap:6px; pointer-events:auto; position:relative; margin-left:auto;}
 .icon-btn{
-  border:1px solid var(--line);
-  background:rgba(255,249,240,0.92);
+  border:1px solid rgba(255,255,255,0.38); border-bottom:3px solid rgba(0,0,0,0.28);
+  background:linear-gradient(180deg, rgba(255,252,245,0.96), rgba(232,223,206,0.94));
   color:#1d261f;
-  border-radius:10px; font-size:18px;
+  border-radius:11px; font-size:18px;
   min-width:40px; min-height:40px; padding:0 8px;
   cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
-  box-shadow:0 2px 6px rgba(0,0,0,0.22);
-  touch-action:manipulation;
+  box-shadow:0 3px 8px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.7);
+  touch-action:manipulation; transition:transform .08s ease, box-shadow .12s ease;
 }
+.icon-btn:active{transform:translateY(2px); border-bottom-width:1px;}
 @media (prefers-color-scheme:dark){
-  .icon-btn{background:rgba(27,37,47,0.92); color:#e8eef3;}
+  .icon-btn{
+    background:linear-gradient(180deg, rgba(44,58,74,0.95), rgba(22,31,42,0.96));
+    color:#f1f5f9; border:1px solid rgba(255,255,255,0.18); border-bottom:3px solid rgba(0,0,0,0.55);
+    box-shadow:0 3px 10px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
 }
 .icon-btn.active{outline:2px solid var(--acc);}
 #homeCam, #fs{display:none;}
@@ -171,27 +187,33 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
 .btn-gray{background:var(--btn-gray);}
 .btn-gray:active,.btn-gray.on{background:var(--btn-gray-dark); outline:2px solid #fde047;}
 
-/* ROV-STYLE COMPACT CIRCULAR ACTION CLUSTER (crisp, clear icon + short label) */
+/* ROV-STYLE COMPACT CIRCULAR ACTION CLUSTER (3D glossy rings + glow) */
 #btnKingSkill{
   right:14px; bottom:calc(14px + env(safe-area-inset-bottom,0px));
   width:60px; height:60px; border-radius:50%; font-size:20px; padding:0;
-  background:radial-gradient(circle at 35% 30%,#f59e0b,#b45309);
+  background:radial-gradient(circle at 32% 28%, #fbbf24, #d97706 60%, #92400e 100%);
   border:3px solid #fde047; flex-direction:column; line-height:1.05; gap:1px;
+  box-shadow:0 5px 16px rgba(245,158,11,0.45), 0 0 12px rgba(253,224,71,0.35), inset 0 2px 4px rgba(255,255,255,0.45);
 }
-#btnKingSkill small, #btnStance small, #btnRally small{font-size:9px; font-weight:700; letter-spacing:0;}
-#btnKingSkill.cd{background:#334155; border-color:#94a3b8; font-size:14px;}
+#btnKingSkill small, #btnStance small, #btnRally small{font-size:9px; font-weight:700; letter-spacing:0; text-shadow:0 1px 2px rgba(0,0,0,0.6);}
+#btnKingSkill.cd{background:radial-gradient(circle at 35% 30%, #475569, #1e293b); border-color:#94a3b8; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.4);}
 #btnStance{
   right:84px; bottom:calc(16px + env(safe-area-inset-bottom,0px));
   width:48px; height:48px; border-radius:50%; font-size:17px; padding:0;
-  background:#334155; border:2px solid #94a3b8; flex-direction:column; line-height:1.05; gap:1px;
+  background:radial-gradient(circle at 32% 28%, #64748b, #334155 75%, #1e293b);
+  border:2px solid #cbd5e1; flex-direction:column; line-height:1.05; gap:1px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.42), inset 0 2px 3px rgba(255,255,255,0.32);
 }
-#btnStance.mode-def{background:#0f766e; border-color:#5eead4;}
-#btnStance.mode-atk{background:#dc2626; border-color:#fde047;}
+#btnStance.mode-def{background:radial-gradient(circle at 32% 28%, #14b8a6, #0f766e 70%, #115e59); border-color:#5eead4; box-shadow:0 4px 14px rgba(20,184,166,0.45), inset 0 2px 3px rgba(255,255,255,0.35);}
+#btnStance.mode-atk{background:radial-gradient(circle at 32% 28%, #f87171, #dc2626 65%, #991b1b); border-color:#fde047; box-shadow:0 4px 16px rgba(239,68,68,0.55), 0 0 10px rgba(253,224,71,0.35), inset 0 2px 3px rgba(255,255,255,0.38);}
 #btnRally{
   right:18px; bottom:calc(84px + env(safe-area-inset-bottom,0px));
   width:46px; height:46px; border-radius:50%; font-size:16px; padding:0;
-  background:var(--btn-orange); border:2px solid #fed7aa; flex-direction:column; line-height:1.05; gap:1px;
+  background:radial-gradient(circle at 32% 28%, #fb923c, #ea580c 65%, #9a3412);
+  border:2px solid #fed7aa; flex-direction:column; line-height:1.05; gap:1px;
+  box-shadow:0 4px 12px rgba(234,88,12,0.45), inset 0 2px 3px rgba(255,255,255,0.35);
 }
+.moveable:active{transform:scale(0.94);}
 
 /* BOTTOM 3-CATEGORY BAR + SUB-PANEL */
 #cmdDock{
@@ -215,12 +237,15 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
 button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{touch-action:manipulation;}
 #subBar button{
   flex:0 0 auto; min-width:74px; min-height:48px;
-  border:1px solid rgba(255,255,255,0.22); border-radius:10px;
-  background:#334155; color:#fff; padding:4px 6px;
+  border:1px solid rgba(255,255,255,0.22); border-bottom:3px solid rgba(0,0,0,0.45); border-radius:11px;
+  background:linear-gradient(180deg, #475569, #293548); color:#fff; padding:4px 6px;
   font-size:10px; line-height:1.25; font-weight:600; font-family:inherit;
   cursor:pointer; position:relative;
+  box-shadow:0 3px 8px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.22);
+  transition:transform .08s ease;
 }
-#subBar button.on{outline:2px solid #fde047; background:#475569;}
+#subBar button:active{transform:translateY(2px); border-bottom-width:1px;}
+#subBar button.on{outline:2px solid #fde047; background:linear-gradient(180deg, #5b6b82, #36455c);}
 #subBar button.lack{opacity:0.44; filter:saturate(0.5);}
 .rps-tag{display:inline-block; font-size:8.5px; color:#fde68a; opacity:0.92; font-weight:700;}
 #subBar button[data-n]::after{
@@ -232,19 +257,23 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 #catBar{
   display:flex; align-items:center; gap:6px;
-  background:rgba(15,23,42,0.82); padding:5px; border-radius:14px;
-  border:1px solid rgba(255,255,255,0.22);
-  box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  background:linear-gradient(180deg, rgba(25,36,52,0.9), rgba(12,18,28,0.94)); padding:5px; border-radius:15px;
+  border:1px solid rgba(255,255,255,0.22); border-bottom:2px solid rgba(0,0,0,0.55);
+  box-shadow:0 6px 18px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.16);
   pointer-events:auto; touch-action:none;
 }
 .cat-btn{
   position:static;
   min-width:96px; height:44px; padding:0 12px;
-  border:1px solid rgba(255,255,255,0.25); border-radius:10px;
+  border:1px solid rgba(255,255,255,0.25); border-bottom:3px solid rgba(0,0,0,0.45); border-radius:11px;
+  background:linear-gradient(180deg, #64748b, #475569);
   font-size:12px; font-weight:700; color:#fff; font-family:inherit;
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
   cursor:pointer; touch-action:manipulation;
+  box-shadow:0 3px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.26);
+  transition:transform .08s ease;
 }
+.cat-btn:active{transform:translateY(2px); border-bottom-width:1px;}
 
 #barHandle{
   position:fixed; left:50%; transform:translateX(-50%);
@@ -286,66 +315,156 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 }
 #selInfo button{border:0; border-radius:10px; background:#ef4444; color:#fff; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;}
 
-/* OVERLAYS (START FLOW, PAUSE, HELP, END) */
+/* OVERLAYS (4-STEP DIMENSIONAL START FLOW, PAUSE, HELP, END) */
 .ov{
   position:fixed; z-index:20; inset:0; display:none;
   align-items:center; justify-content:center; flex-direction:column;
-  gap:14px; background:rgba(10,16,22,0.86); color:#fff;
-  text-align:center; padding:18px; overflow-y:auto;
+  gap:14px;
+  background:radial-gradient(ellipse at 50% 25%, rgba(28,48,38,0.92), rgba(10,16,24,0.96) 72%);
+  color:#fff; text-align:center; padding:16px; overflow-y:auto;
 }
-#st1{display:flex;}
+#stLoad{display:flex; cursor:pointer;}
+.crown-emblem{
+  font-size:clamp(42px, 6.5vw, 62px); line-height:1;
+  filter:drop-shadow(0 6px 18px rgba(250,204,21,0.55));
+  animation:akFloat 2.4s ease-in-out infinite;
+}
+@keyframes akFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 .game-title{
   font-family:"Baloo 2","Noto Sans Thai",sans-serif;
-  font-size:clamp(38px, 7vw, 68px); font-weight:700;
-  letter-spacing:1px; line-height:1.1;
-  text-shadow:0 4px 18px rgba(0,0,0,0.55);
-  color:#fde68a;
+  font-size:clamp(42px, 8vw, 76px); font-weight:700;
+  letter-spacing:1.5px; line-height:1.05;
+  background:linear-gradient(180deg, #fef9c3 0%, #fde047 45%, #f59e0b 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,0.65));
 }
-.st-input{
-  padding:12px 16px; border-radius:12px; border:2px solid rgba(255,255,255,0.25);
-  background:rgba(255,255,255,0.12); color:#fff;
-  width:min(320px, 82vw); text-align:center; font-size:16px; font-family:inherit;
-  user-select:text; -webkit-user-select:text; outline:none;
+.load-wrap{width:min(360px, 78vw); margin-top:20px; display:flex; flex-direction:column; align-items:center; gap:8px;}
+.load-track{
+  width:100%; height:14px; border-radius:99px;
+  background:rgba(15,23,42,0.88); border:1.5px solid rgba(253,224,71,0.4);
+  padding:2px; box-shadow:inset 0 2px 6px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.4);
+  overflow:hidden;
 }
-.st-input::placeholder{color:rgba(255,255,255,0.65);}
-.st-btn{
-  border:0; border-radius:12px; background:var(--b); color:#fff;
-  padding:12px 28px; min-height:46px; font-size:17px; font-weight:700;
-  font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35);
+.load-fill{
+  width:0%; height:100%; border-radius:99px;
+  background:linear-gradient(90deg, #f59e0b, #fde047, #4ade80);
+  box-shadow:0 0 12px rgba(253,224,71,0.75);
+  transition:width .08s linear;
+}
+.load-status{font-size:12px; color:#fde68a; font-weight:600; opacity:0.9;}
+
+/* STEP 2: 2 SIDE-BY-SIDE MODE CARDS */
+.mode-grid{
+  display:grid; grid-template-columns:repeat(2, minmax(190px, 265px));
+  gap:16px; max-width:94vw; justify-content:center; align-items:stretch;
+}
+.mode-card{
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  padding:22px 18px; border-radius:20px; cursor:pointer; color:#fff; font-family:inherit;
+  border:2px solid rgba(255,255,255,0.22); border-bottom:5px solid rgba(0,0,0,0.45);
+  box-shadow:0 10px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+  transition:transform .14s ease, box-shadow .16s ease, border-color .16s ease;
   touch-action:manipulation;
 }
-.st-btn.orange{background:var(--btn-orange);}
-.st-btn.big{font-size:20px; padding:14px 36px;}
+.mode-card.brawl{background:linear-gradient(155deg, rgba(180,83,9,0.88), rgba(124,45,18,0.92) 55%, rgba(30,27,46,0.96)); border-color:rgba(251,191,36,0.55);}
+.mode-card.pvp{background:linear-gradient(155deg, rgba(14,116,144,0.88), rgba(30,58,138,0.92) 55%, rgba(23,23,46,0.96)); border-color:rgba(56,189,248,0.55);}
+.mode-card:hover{transform:translateY(-3px); box-shadow:0 14px 32px rgba(0,0,0,0.58), 0 0 18px rgba(253,224,71,0.25);}
+.mode-card:active{transform:translateY(1px);}
+.mode-card .m-ico{font-size:44px; line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.45));}
+.mode-card .m-title{font-size:20px; font-weight:700; color:#fef08a;}
+.mode-card .m-sub{font-size:12px; opacity:0.9; line-height:1.45;}
+.mode-pill{
+  font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px;
+  background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.22); color:#fde68a;
+}
+
+.step-head{
+  display:flex; align-items:center; justify-content:center; gap:10px; width:min(620px, 94vw); position:relative;
+}
+.back-btn{
+  position:absolute; left:0; border:1px solid rgba(255,255,255,0.25); border-bottom:3px solid rgba(0,0,0,0.45);
+  border-radius:10px; background:rgba(30,41,59,0.88); color:#fff;
+  padding:6px 12px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+.back-btn:active{transform:translateY(1px);}
+.st-input{
+  padding:12px 16px; border-radius:14px; border:2px solid rgba(253,224,71,0.45);
+  background:rgba(15,23,42,0.75); color:#fff;
+  width:min(340px, 84vw); text-align:center; font-size:17px; font-weight:600; font-family:inherit;
+  user-select:text; -webkit-user-select:text; outline:none;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.45);
+}
+.st-input::placeholder{color:rgba(255,255,255,0.58);}
+.st-btn{
+  border:1px solid rgba(255,255,255,0.28); border-bottom:4px solid rgba(0,0,0,0.38);
+  border-radius:13px; background:linear-gradient(180deg, #259672, #176b50); color:#fff;
+  padding:10px 26px; min-height:44px; font-size:16px; font-weight:700;
+  font-family:inherit; cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.32);
+  touch-action:manipulation; transition:transform .08s ease;
+}
+.st-btn:active{transform:translateY(2px); border-bottom-width:2px;}
+.st-btn.orange{background:linear-gradient(180deg, #f97316, #c2410c); border-color:rgba(254,215,170,0.45);}
+.st-btn.big{font-size:19px; padding:12px 38px;}
 
 .tribe-row{
   display:flex; flex-direction:row; gap:8px; justify-content:center; align-items:stretch;
   flex-wrap:nowrap; flex-shrink:0; max-width:96vw; overflow-x:auto; padding:4px;
 }
 .tribe-card{
-  flex:0 0 auto; min-width:108px; padding:8px 10px; border-radius:12px;
-  border:2px solid rgba(255,255,255,0.22);
-  background:rgba(255,255,255,0.12); color:#fff;
+  flex:0 0 auto; min-width:94px; padding:8px 10px; border-radius:13px;
+  border:2px solid rgba(255,255,255,0.2); border-bottom:4px solid rgba(0,0,0,0.45);
+  background:linear-gradient(180deg, rgba(51,65,85,0.85), rgba(30,41,59,0.92)); color:#fff;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;
-  touch-action:manipulation;
+  font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  touch-action:manipulation; box-shadow:0 4px 10px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition:transform .1s ease, border-color .12s ease;
 }
-.tribe-card.selected{border-color:#fde047; background:rgba(245,158,11,0.32); transform:translateY(-1px);}
-.tribe-card .emoji{font-size:28px; line-height:1.15;}
+.tribe-card.selected{
+  border-color:#fde047; background:linear-gradient(180deg, rgba(217,119,6,0.75), rgba(146,64,14,0.88));
+  transform:translateY(-2px); box-shadow:0 6px 16px rgba(245,158,11,0.4), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.tribe-card.rnd{background:linear-gradient(180deg, rgba(109,40,217,0.8), rgba(67,56,202,0.9));}
+.tribe-card.rnd.selected{border-color:#fde047; background:linear-gradient(180deg, rgba(147,51,234,0.9), rgba(88,28,135,0.95));}
+.tribe-card .emoji{font-size:26px; line-height:1.15;}
 .tribe-hint{font-size:11px; font-weight:400; opacity:0.8;}
 
+/* SPLIT TRIBE DETAIL: LEFT KING PORTRAIT | RIGHT DETAILS + ROYAL SKILL */
 #tribeDetail{
-  display:none; flex-shrink:0; max-width:min(560px, 92vw); width:100%;
-  background:rgba(15,23,42,0.98); border:1.5px solid #fde047;
-  border-radius:12px; padding:10px 14px; text-align:left; font-size:12px; line-height:1.5;
+  display:none; flex-shrink:0; max-width:min(620px, 94vw); width:100%;
+  background:linear-gradient(160deg, rgba(20,30,46,0.97), rgba(12,18,30,0.98));
+  border:1.5px solid rgba(253,224,71,0.75); border-radius:15px; padding:10px 12px;
+  text-align:left; font-size:12px; line-height:1.45;
+  box-shadow:0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14);
 }
-#tribeDetail.open{display:block;}
-.diff-row{display:flex; flex-shrink:0; gap:8px; justify-content:center; flex-wrap:wrap;}
+#tribeDetail.open{display:flex; gap:12px; align-items:stretch;}
+.king-portrait{
+  flex:0 0 112px; border-radius:12px; padding:8px 6px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  border:1.5px solid rgba(253,224,71,0.65); position:relative; overflow:hidden;
+  box-shadow:inset 0 0 18px rgba(0,0,0,0.45);
+}
+.king-portrait .kp-crown{font-size:19px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));}
+.king-portrait .kp-face{font-size:44px; line-height:1.05; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.55));}
+.king-portrait .kp-lbl{font-size:10px; font-weight:700; color:#fef08a; background:rgba(0,0,0,0.45); padding:2px 7px; border-radius:8px; white-space:nowrap;}
+.tribe-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px;}
+.skill-box{
+  margin-top:3px; padding:5px 8px; border-radius:8px;
+  background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45);
+  color:#fef3c7; font-size:11.5px;
+}
+.diff-row{display:flex; flex-shrink:0; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center;}
+.row-lbl{font-size:12px; font-weight:700; color:#cbd5e1; margin-right:2px;}
 .diff-btn{
-  flex:0 0 auto; border:2px solid rgba(255,255,255,0.25); border-radius:10px;
-  background:rgba(255,255,255,0.1); color:#fff;
-  padding:7px 16px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer;
+  flex:0 0 auto; border:2px solid rgba(255,255,255,0.22); border-bottom:3px solid rgba(0,0,0,0.45); border-radius:10px;
+  background:linear-gradient(180deg, rgba(51,65,85,0.82), rgba(30,41,59,0.9)); color:#fff;
+  padding:6px 14px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;
 }
-.diff-btn.selected{border-color:#fde047; background:rgba(20,160,148,0.45);}
+.diff-btn.selected{border-color:#fde047; background:linear-gradient(180deg, rgba(20,184,166,0.75), rgba(15,118,110,0.9));}
+.summary-pill{
+  padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:700;
+  background:rgba(15,23,42,0.78); border:1px solid rgba(253,224,71,0.45); color:#fde68a;
+}
 
 #rot{
   display:none; position:fixed; inset:0; z-index:99;
@@ -373,10 +492,17 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   #subBar{padding:5px; gap:4px; border-radius:11px;}
   #subBar button{min-width:60px; min-height:42px; font-size:9px; padding:3px 4px; border-radius:8px;}
   #tribeDetail.open{
-    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-    z-index:28; max-width:min(480px, 88vw); max-height:82vh; overflow-y:auto;
-    box-shadow:0 12px 36px rgba(0,0,0,0.82); padding:12px 16px;
+    display:flex; max-width:min(540px, 94vw); padding:7px 10px; font-size:10.5px; line-height:1.35; gap:9px;
   }
+  .king-portrait{flex:0 0 82px; padding:5px 4px;}
+  .king-portrait .kp-face{font-size:32px;}
+  .king-portrait .kp-crown{font-size:15px;}
+  .skill-box{font-size:10px; padding:3px 6px;}
+  .mode-grid{grid-template-columns:repeat(2, minmax(150px, 220px)); gap:10px;}
+  .mode-card{padding:14px 12px; border-radius:16px;}
+  .mode-card .m-ico{font-size:34px;}
+  .mode-card .m-title{font-size:16px;}
+  .mode-card .m-sub{font-size:10.5px;}
 }
 </style>
 </head>
@@ -412,7 +538,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 <div id="qhud" style="pointer-events:auto">
   <div class="qrow" style="gap:5px">
     <div class="qcard" id="qYellowCard" style="cursor:pointer">📜 0/5</div>
-    <div class="qcard red" id="qRedCard" style="cursor:pointer">⛩ 0/3</div>
+    <div class="qcard red" id="qRedCard" style="cursor:pointer">⛩ 0/1</div>
     <div id="dnBadge">☀️ 1:30</div>
     <div id="weatherBadge"></div>
   </div>
@@ -427,40 +553,81 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <div id="wrap"><canvas id="c"></canvas></div>
 
-<!-- PAGE 1: Title -> Palace Name -> Confirm -->
-<div class="ov" id="st1">
+<!-- STEP 1: SPLASH & LOADING SCREEN -->
+<div class="ov" id="stLoad">
+  <div class="crown-emblem">👑</div>
   <div>
     <div class="game-title">Animal Kingdom</div>
-    <div id="verBadge" style="font-size:12px;opacity:0.75;margin-top:2px">v0.8.2</div>
+    <div id="verBadge" style="font-size:12px;opacity:0.78;margin-top:4px;letter-spacing:1px">v0.8.7</div>
   </div>
-  <input id="palaceName" class="st-input" maxlength="24" placeholder="ตั้งชื่อราชวังของคุณ">
-  <button id="btnConfirmName" class="st-btn big orange">ยืนยัน</button>
+  <div class="load-wrap">
+    <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+    <div class="load-status" id="loadStatus">กำลังเตรียมอาณาจักร... 0%</div>
+  </div>
 </div>
 
-<!-- PAGE 2: Tribe board -> Difficulty -> Start -->
-<div class="ov" id="st2">
-  <div style="font-size:15px;opacity:0.9">เลือกเผ่า <span class="tribe-hint">(กด 2 ครั้งที่เผ่าเพื่ออ่าน/ปิดรายละเอียด)</span></div>
+<!-- STEP 2: MODE SELECTION (2 SIDE-BY-SIDE CARDS: BRAWL vs PVP 1v1) -->
+<div class="ov" id="stMode">
+  <div>
+    <div class="game-title" style="font-size:clamp(30px, 5vw, 48px)">Animal Kingdom</div>
+    <div style="font-size:13px;opacity:0.85;margin-top:2px">เลือกโหมดการเล่น</div>
+  </div>
+  <div class="mode-grid">
+    <button type="button" class="mode-card brawl" id="btnModeBrawl">
+      <div class="m-ico">⚔️</div>
+      <div class="m-title">โหมดตะลุมบอน</div>
+      <div class="m-sub">ศึกชิงบัลลังก์หลายอาณาจักร<br>เลือกบอท 1–3 ตัว (FFA / บอทรุม)</div>
+      <span class="mode-pill">🏰 2–4 อาณาจักร</span>
+    </button>
+    <button type="button" class="mode-card pvp" id="btnModePvp">
+      <div class="m-ico">🏆</div>
+      <div class="m-title">โหมด PvP</div>
+      <div class="m-sub">ดวลเดี่ยว 1 ต่อ 1 วัดฝีมือ<br>เตรียมโครงสร้างรองรับ PvP</div>
+      <span class="mode-pill">⚡ ดวลเดี่ยว 1v1</span>
+    </button>
+  </div>
+</div>
+
+<!-- STEP 3: TRIBE (+ RANDOM) + KING PORTRAIT DETAIL + DIFFICULTY + BOT COUNT -->
+<div class="ov" id="stTribe">
+  <div class="step-head">
+    <button type="button" class="back-btn" id="btnBackMode">⬅ ย้อนกลับ</button>
+    <div style="font-size:15px;font-weight:700" id="tribeModeTitle">เลือกเผ่าพันธุ์</div>
+  </div>
   <div class="tribe-row" id="tribeRow">
-    <button class="tribe-card selected" data-tr="bear"><span class="emoji">🐻</span><span>หมี</span></button>
-    <button class="tribe-card" data-tr="wolf"><span class="emoji">🐺</span><span>หมาป่า</span></button>
-    <button class="tribe-card" data-tr="capybara"><span class="emoji">🦫</span><span>คาปิบารา</span></button>
-    <button class="tribe-card" data-tr="bird"><span class="emoji">🐦</span><span>นก</span></button>
+    <button type="button" class="tribe-card selected" data-tr="bear"><span class="emoji">🐻</span><span>หมี</span></button>
+    <button type="button" class="tribe-card" data-tr="wolf"><span class="emoji">🐺</span><span>หมาป่า</span></button>
+    <button type="button" class="tribe-card" data-tr="capybara"><span class="emoji">🦫</span><span>คาปิบารา</span></button>
+    <button type="button" class="tribe-card" data-tr="bird"><span class="emoji">🐦</span><span>นก</span></button>
+    <button type="button" class="tribe-card rnd" data-tr="random"><span class="emoji">🎲</span><span>สุ่มเผ่า</span></button>
   </div>
   <div id="tribeDetail"></div>
   <div class="diff-row">
-    <button class="diff-btn" data-d="0">ง่าย</button>
-    <button class="diff-btn selected" data-d="1">กลาง</button>
-    <button class="diff-btn" data-d="2">ยาก</button>
+    <span class="row-lbl">ระดับความยาก:</span>
+    <button type="button" class="diff-btn" data-d="0">ง่าย</button>
+    <button type="button" class="diff-btn selected" data-d="1">กลาง</button>
+    <button type="button" class="diff-btn" data-d="2">ยาก</button>
   </div>
-  <div class="diff-row" style="flex-wrap:wrap;gap:8px">
-    <button class="diff-btn bot-cnt selected" data-bc="1">🤖 1 บอท</button>
-    <button class="diff-btn bot-cnt" data-bc="2">🤖 2 บอท</button>
-    <button class="diff-btn bot-cnt" data-bc="3">🤖 3 บอท</button>
-    <span style="width:8px"></span>
-    <button class="diff-btn bot-md selected" data-bm="ffa">⚔️ ตะลุมบอน (FFA)</button>
-    <button class="diff-btn bot-md" data-bm="coop">🤝 บอทรุมเรา</button>
+  <div class="diff-row" id="botOptsRow">
+    <span class="row-lbl">จำนวนบอท:</span>
+    <button type="button" class="diff-btn bot-cnt" data-bc="1">🤖 1 บอท</button>
+    <button type="button" class="diff-btn bot-cnt selected" data-bc="2">🤖 2 บอท</button>
+    <button type="button" class="diff-btn bot-cnt" data-bc="3">🤖 3 บอท</button>
+    <button type="button" class="diff-btn bot-md selected" data-bm="ffa">⚔️ ตะลุมบอน (FFA)</button>
+    <button type="button" class="diff-btn bot-md" data-bm="coop">🤝 บอทรุมเรา</button>
   </div>
-  <button id="btnStartGame" class="st-btn big orange">เริ่มเกม</button>
+  <button type="button" id="btnToName" class="st-btn big orange">ถัดไป ➔</button>
+</div>
+
+<!-- STEP 4: PALACE NAME & START GAME! -->
+<div class="ov" id="stName">
+  <div class="step-head">
+    <button type="button" class="back-btn" id="btnBackTribe">⬅ ย้อนกลับ</button>
+    <div style="font-size:16px;font-weight:700;color:#fde68a">ตั้งชื่ออาณาจักรของคุณ</div>
+  </div>
+  <div class="summary-pill" id="matchSummary">⚔️ ตะลุมบอน • 🐻 เผ่าหมี • กลาง • 2 บอท</div>
+  <input id="palaceName" class="st-input" maxlength="24" placeholder="ตั้งชื่อราชวังของคุณ">
+  <button type="button" id="btnStartGame" class="st-btn big orange">🔥 เริ่มเกม!</button>
 </div>
 
 <div class="ov" id="pz" style="z-index:40">
@@ -511,7 +678,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <script>
 window.AK_DATA = {
-  version: "0.8.5",
+  version: "0.8.7",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -544,23 +711,23 @@ window.AK_DATA = {
       cons: "เลือดค่อนข้างน้อย (-15%) และแพ้การปะทะยืดเยื้อ"
     }
   },
-  king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 0, soloBuffMult: 2, soloBuffDuration: 30, soloBuildStay: 10, dmg: 10, rg: 26, cd: 0.85, skillCd: 45 },
+  king: { hp: 150, sp: 38, wanderRadius: 170, soloBuffDelay: 0, soloBuffMult: 2, soloBuffDuration: 30, soloBuildStay: 10, dmg: 10, rg: 32, cd: 0.85, skillCd: 45 },
   royalSkills: {
-    bear:     { name: "คำรามปฐพี",   icon: "🛡️", dur: 8,  radius: 220 },
-    wolf:     { name: "หอนล่าสังหาร", icon: "⚡", dur: 8,  radius: 240 },
-    capybara: { name: "บ่อน้ำพุร้อน", icon: "♨️", dur: 8,  radius: 190 },
-    bird:     { name: "พายุปีกเวหา",  icon: "🌪️", dur: 10, radius: 210 }
+    bear:     { name: "คำรามปฐพี",   icon: "🛡️", dur: 8,  radius: 220, desc: "ลดดาเมจให้ทัพรอบตัว 40% + ฟื้นเลือดทันที 25 HP (8 วิ)" },
+    wolf:     { name: "หอนล่าสังหาร", icon: "⚡", dur: 8,  radius: 240, desc: "เร่งความเร็ววิ่งและโจมตีให้ทัพรอบตัว +35% (8 วิ)" },
+    capybara: { name: "บ่อน้ำพุร้อน", icon: "♨️", dur: 8,  radius: 190, desc: "สร้างบ่อน้ำพุร้อนฟื้นเลือดหมู่ต่อเนื่อง + ล้างดีบัฟ (8 วิ)" },
+    bird:     { name: "พายุปีกเวหา",  icon: "🌪️", dur: 10, radius: 210, desc: "พัดศัตรูรอบตัวกระเด็น + สโลว์ 35% + เปิดแมพไกล 650px (10 วิ)" }
   },
   eiffel: {
-    bossHp: 850, bossDmg: 24, bossRg: 36, bossSp: 48, bossTerritory: 230, bossRespawn: 480,
+    bossHp: 850, bossDmg: 24, bossRg: 36, bossSp: 48, bossTerritory: 230, bossRespawn: 300,
     captureSeconds: 8, captureRadius: 115, visionRadius: 380, varoonInterval: 5, varoonAmount: 3, armorBonus: 0.15
   },
   units: {
-    worker: { name: "คนงาน",       emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 2,  rg: 20, cd: 1.0, r: 6 },
-    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 20,   sp: 82,  cost: { f: 60, w: 30, s: 20 }, t: 3, slot: 1, civ: true,  dmg: 2,  rg: 20, cd: 1.2, r: 6 },
-    sword:  { name: "ทหารดาบ",     emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 24, cd: 0.8, r: 7 },
+    worker: { name: "คนงาน",       emoji: "👷", hp: 30,   sp: 52,  cost: { f: 30 },              t: 3, slot: 1, civ: true,  dmg: 2,  rg: 24, cd: 1.0, r: 6 },
+    scout:  { name: "หน่วยสอดแนม", emoji: "🦅", hp: 20,   sp: 82,  cost: { f: 60, w: 30, s: 20 }, t: 3, slot: 1, civ: true,  dmg: 2,  rg: 24, cd: 1.2, r: 6 },
+    sword:  { name: "ทหารดาบ",     emoji: "🗡", hp: 70,   sp: 62,  cost: { f: 40, w: 20 },     t: 4, slot: 3, civ: false, dmg: 8,  rg: 32, cd: 0.8, r: 7 },
     archer: { name: "นักธนู",      emoji: "🏹", hp: 35,   sp: 58,  cost: { f: 30, w: 40 },     t: 5, slot: 3, civ: false, dmg: 6,  rg: 95, cd: 1.0, r: 6 },
-    cav:    { name: "ทหารม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 26, cd: 0.9, r: 8 },
+    cav:    { name: "ทหารม้า",     emoji: "🐎", hp: 90,   sp: 112, cost: { f: 60, w: 30, s: 20 }, t: 6, slot: 4, civ: false, dmg: 10, rg: 34, cd: 0.9, r: 8 },
     mage:   { name: "นักเวทย์", emoji: "🪄", hp: 52.5, sp: 58,  cost: { f: 40, w: 30, v: 15 }, t: 6, slot: 3, civ: false, dmg: 6,  rg: 85, cd: 1.1, r: 6 }
   },
   buildings: {
@@ -614,8 +781,8 @@ window.AK_DATA = {
     outpostClusterRadius: 115
   },
   terrain: {
-    riverHalfWidth: 58, wetDepth: 52, bridgeCover: 110, waterSpeedFactor: 0.1,
-    currentSpeed: 26, waterPathCost: 10, pathBudgetPerTick: 3, pathCacheMax: 300, losStep: 8
+    riverHalfWidth: 58, wetDepth: 52, bridgeCover: 138, waterSpeedFactor: 0.1,
+    currentSpeed: 26, waterPathCost: 10, pathBudgetPerTick: 18, pathCacheMax: 400, losStep: 8
   },
   environment: {
     dayNightPeriod: 90, // แสดงเป็น 1:30
@@ -641,7 +808,7 @@ window.AK_DATA = {
     hp: 140, dmg: 16, rg: 26, cd: 0.9, sp: 56,
     giantAntHp: 160, giantAntExplodeRatio: 0.25, giantAntExplodeDamage: 55
   },
-  quests: { yellowTarget: 5, redTarget: 3 },
+  quests: { yellowTarget: 5, redTarget: 1 },
   ai: {
     workersTarget: 8, upgradeChance: 0.12, buildingUpgradeChance: 0.1, defendBelowArmy: 3,
     attackThresholdBase: 6, attackThresholdPerMinute: 2, spiralAngle: 1.9, spiralTime: 0.37,
@@ -725,6 +892,18 @@ var AKRules = (() => {
       for (let j = 0; j < this.NY; j++) for (let i = 0; i < this.NX; i++) if (this.riverDist(i * this.CS + 20, j * this.CS + 20) < hw) this.WM[j * this.NX + i] = 1;
       return P;
     }
+    nearestRiverCenter(x, y) {
+      let best = [x, y], bd = 1e9;
+      for (let i = 0; i < this.RV.length - 1; i++) {
+        const a = this.RV[i], b = this.RV[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        const rx = a[0] + dx * t, ry = a[1] + dy * t;
+        if (rx < 75 || rx > this.W - 75 || ry < 75 || ry > this.H - 75) continue;
+        const d = hypot(rx - x, ry - y);
+        if (d < bd) { bd = d; best = [rx, ry]; }
+      }
+      return best;
+    }
     nearestRiverBank(x, y, offset = 95, avoidPt = null, avoidR = 0) {
       let best = [x, y], bd = 1e9;
       for (let i = 0; i < this.RV.length - 1; i++) {
@@ -759,6 +938,11 @@ var AKRules = (() => {
       const n = Math.ceil(hypot(x1 - x0, y1 - y0) / this.d.terrain.losStep);
       for (let k = 1; k <= n; k++) { const t = k / n; if (this.blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false; }
       return true;
+    }
+    crossesRiver(x0, y0, x1, y1) {
+      const n = Math.ceil(hypot(x1 - x0, y1 - y0) / 16);
+      for (let k = 1; k < n; k++) { const t = k / n; if (this.isWater(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return true; }
+      return false;
     }
     updBridges(bridges) {
       const k = bridges.map(b => b.x + "," + b.y).join("|");
@@ -1079,24 +1263,37 @@ var AKRules = (() => {
       if (S.s[u.side].blessing === "speed") sp *= 1.3;
       if (u.kingBuff) sp *= this.D.king.soloBuffMult;
       const dx0 = tx - u.x, dy0 = ty - u.y, d0 = hypot(dx0, dy0);
-      if (d0 <= stop + 0.5) return true;
+      if (d0 <= stop + 0.8) return true;
       if (!canSwim && !T.clear(u.x, u.y, tx, ty)) {
         const key = (tx / T.CS | 0) + "," + (ty / T.CS | 0) + "," + T.pv + (wet ? "," + (S.t * 2 | 0) : "");
         if (u.pk !== key && S.pb < tr.pathBudgetPerTick) { S.pb++; u.pk = key; u.pa = T.findPath(u.x, u.y, tx, ty); }
-        const pa = u.pa; if (!pa) return false;
+        const pa = u.pa; if (!pa || !pa.length) return false;
         while (pa.length > 1 && T.clear(u.x, u.y, pa[1][0], pa[1][1])) pa.shift();
-        if (pa.length && hypot(pa[0][0] - u.x, pa[0][1] - u.y) < 6) pa.shift();
+        while (pa.length > 1 && hypot(pa[0][0] - u.x, pa[0][1] - u.y) < 10) pa.shift();
         if (!pa.length) return false;
-        const gx = pa[0][0], gy = pa[0][1], d = hypot(gx - u.x, gy - u.y) || 1, st2 = Math.min(sp * dt, d);
-        const nx = u.x + (gx - u.x) / d * st2, ny = u.y + (gy - u.y) / d * st2;
-        if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) return false; // ห้ามเดินลงน้ำถ้าไม่มีสะพาน
-        u.x = nx; u.y = ny; u.mvT = S.t; return false;
+        const gx = pa[0][0], gy = pa[0][1], d = hypot(gx - u.x, gy - u.y) || 1;
+        if (pa.length === 1 && d <= stop + 0.8) return true;
+        const st2 = Math.min(sp * dt, pa.length === 1 ? Math.max(0, d - stop) : d);
+        let nx = u.x + (gx - u.x) / d * st2, ny = u.y + (gy - u.y) / d * st2;
+        if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) {
+          if (!T.blocked(nx, u.y)) ny = u.y;
+          else if (!T.blocked(u.x, ny)) nx = u.x;
+          else { u.pk = null; u.pa = null; return false; }
+        }
+        u.x = nx; u.y = ny; u.mvT = S.t;
+        if (pa.length > 1 && hypot(gx - u.x, gy - u.y) < 8) pa.shift();
+        return hypot(tx - u.x, ty - u.y) <= stop + 1.5;
       }
       u.pa = null; u.pk = null;
-      const st = Math.min(sp * dt, d0 - stop);
-      const nx = u.x + dx0 / d0 * st, ny = u.y + dy0 / d0 * st;
-      if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) return false; // ห้ามเดินลงน้ำถ้าไม่มีสะพาน
-      u.x = nx; u.y = ny; u.mvT = S.t; return false;
+      const st = Math.min(sp * dt, Math.max(0, d0 - stop));
+      let nx = u.x + dx0 / d0 * st, ny = u.y + dy0 / d0 * st;
+      if (!canSwim && !T.blocked(u.x, u.y) && T.blocked(nx, ny)) {
+        if (!T.blocked(nx, u.y)) ny = u.y;
+        else if (!T.blocked(u.x, ny)) nx = u.x;
+        else return false;
+      }
+      u.x = nx; u.y = ny; u.mvT = S.t;
+      return hypot(tx - u.x, ty - u.y) <= stop + 1.5;
     }
     autoN(u, sd) {
       // ถ้าคนงานเดินไปว่างอยู่ใกล้แร่อนิม่อน (🌸) ในระยะใกล้ ให้เก็บต่อเลย ไม่ยืนเมิน
@@ -1399,10 +1596,24 @@ var AKRules = (() => {
       }
       const U = S.u, n = U.length;
       for (const u of U) { u.x = Math.max(0, Math.min(W, u.x)); u.y = Math.max(0, Math.min(H, u.y)); }
-      const sr = C.separationRadius, sr2 = sr * sr;
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-        const a = U[i], c = U[j], dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy;
-        if (d2 < sr2 && d2 > 0.01) { const d = Math.sqrt(d2), p = (sr - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; c.x += dx / d * p; c.y += dy / d * p; }
+      const sr = C.separationRadius;
+      for (let i = 0; i < n; i++) {
+        const a = U[i]; if (a.tw !== null) continue;
+        const swimA = !!D.tribes[S.s[a.side].tribe].walkInWater;
+        for (let j = i + 1; j < n; j++) {
+          const c = U[j]; if (c.tw !== null) continue;
+          const dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy;
+          const inFight = a.side === c.side && (a.cd > 0 || c.cd > 0 || a.atk || c.atk);
+          const effSr = inFight ? 15 : sr;
+          if (d2 < effSr * effSr && d2 > 0.01) {
+            const d = Math.sqrt(d2), p = (effSr - d) / 2;
+            const ax2 = a.x - dx / d * p, ay2 = a.y - dy / d * p;
+            const cx2 = c.x + dx / d * p, cy2 = c.y + dy / d * p;
+            const swimC = !!D.tribes[S.s[c.side].tribe].walkInWater;
+            if (swimA || T.blocked(a.x, a.y) || !T.blocked(ax2, ay2)) { a.x = ax2; a.y = ay2; }
+            if (swimC || T.blocked(c.x, c.y) || !T.blocked(cx2, cy2)) { c.x = cx2; c.y = cy2; }
+          }
+        }
       }
       this.updateVision();
     }
@@ -1516,7 +1727,7 @@ var AKRules = (() => {
               this.say("BOSS_SLAIN_ENEMY");
             }
             this.progQuest(killerSide, "yellow", 2);
-            this.progQuest(killerSide, "red", 2);
+            this.progQuest(killerSide, "red", 1);
             S.m.splice(i, 1);
             continue;
           }
@@ -1525,7 +1736,6 @@ var AKRules = (() => {
             if (killerSide === 0) { this.ft(m.x, m.y - 18, "+" + M.varoonDropAmount + "💎", "#38bdf8"); this.snd("coin"); }
           }
           this.progQuest(killerSide, "yellow", 1);
-          this.progQuest(killerSide, "red", 1);
           S.m.splice(i, 1);
           S.monRespawnQ.push(M.respawnSeconds);
           continue;
@@ -1567,12 +1777,33 @@ var AKRules = (() => {
             if (c.side === 0) this.say("ERR_TRAIN", true); continue;
           }
           this.pay(R, U.cost); S.q[c.side][U.civ ? "civ" : "mil"].push({ k: c.k, t: U.t });
-        } else if (c.type === "mode") S.s[c.side].mode = c.m;
+        } else if (c.type === "mode") {
+          S.s[c.side].mode = c.m;
+          const hm = this.home(c.side);
+          for (const u of S.u) {
+            if (u.side !== c.side || u.k === "king" || D.units[u.k]?.civ || u.tw !== null || u.twp !== null) continue;
+            if (c.m === "idle" || c.m === "def") {
+              u.atk = null; u.by = null; u.dest = null; u.pa = null; u.pk = null;
+              const distH = hm ? hypot(u.x - hm.x, u.y - hm.y) : 0;
+              u.obeyT = (c.m === "idle" || distH > 360) ? 7.0 : 2.5;
+            } else if (c.m === "atk") {
+              u.obeyT = 0; u.dest = null; u.pa = null; u.pk = null;
+            }
+          }
+        }
         else if (c.type === "rally") {
           const k = this.kingOf(c.side) || this.home(c.side);
-          if (k) for (const u of S.u) if (u.side === c.side && !D.units[u.k]?.civ && u.k !== "king" && u.tw === null) {
-            u.dest = [k.x + (this.rng.next() - 0.5) * 60, k.y + (this.rng.next() - 0.5) * 60];
-            u.atk = null; u.by = null; u.obeyT = 4.5;
+          if (c.side === 0 && S.s[0].mode === "atk") S.s[0].mode = "def";
+          if (k) {
+            const rUnits = S.u.filter(u => u.side === c.side && !D.units[u.k]?.civ && u.k !== "king" && u.tw === null && u.twp === null);
+            rUnits.forEach((u, idx) => {
+              const ring = (idx / 8) | 0, slot = idx % 8, cnt = Math.min(8, rUnits.length - ring * 8);
+              const ang = slot * (Math.PI * 2 / Math.max(1, cnt)), rad = 72 + ring * 34;
+              const rx = Math.max(55, Math.min(W - 55, k.x + cos(ang) * rad));
+              const ry = Math.max(55, Math.min(H - 55, k.y + sin(ang) * rad));
+              u.dest = this.T.blocked(rx, ry) ? [k.x, k.y] : [rx, ry];
+              u.atk = null; u.by = null; u.pa = null; u.pk = null; u.obeyT = 7.0;
+            });
           }
           if (c.side === 0) this.say("RALLY_OK");
         } else if (c.type === "summonGod") {
@@ -1618,12 +1849,14 @@ var AKRules = (() => {
           if (c.side === 0) { this.say("SKILL_CAST_" + trName.toUpperCase()); this.snd("up"); }
         } else if (c.type === "build") {
           const B = D.buildings[c.k], m = E.buildEdgeMargin;
-          if (c.x < m || c.x > W - m || c.y < m || c.y > H - m) { if (c.side === 0) this.say("ERR_OUTSIDE", true); continue; }
+          let bx = c.x, by = c.y;
+          if (c.k === "bridge") [bx, by] = this.T.nearestRiverCenter(c.x, c.y);
+          if (bx < m || bx > W - m || by < m || by > H - m) { if (c.side === 0) this.say("ERR_OUTSIDE", true); continue; }
           if (!this.afford(R, B.cost)) { if (c.side === 0) this.say("ERR_RES", true); continue; }
-          if (S.b.some(b => hypot(b.x - c.x, b.y - c.y) < E.buildMinSpacing)) { if (c.side === 0) this.say("ERR_SPACING", true); continue; }
+          if (S.b.some(b => hypot(b.x - bx, b.y - by) < E.buildMinSpacing)) { if (c.side === 0) this.say("ERR_SPACING", true); continue; }
           if (!S.u.some(u => u.side === c.side && u.k === "worker")) { if (c.side === 0) this.say("ERR_NOWORKER", true); continue; }
-          this.pay(R, B.cost); this.addB(c.side, c.k, c.x, c.y, false); if (c.side === 0) this.snd("hammer");
-        } else if (c.type === "move") for (const id of c.ids) { const u = this.uM.get(id); if (u) { u.dest = [c.x, c.y]; u.task = u.dep = null; u.atk = null; u.by = null; u.obeyT = 4.0; u.job = null; u.tw = u.twp = null; } }
+          this.pay(R, B.cost); this.addB(c.side, c.k, bx, by, false); if (c.side === 0) this.snd("hammer");
+        } else if (c.type === "move") for (const id of c.ids) { const u = this.uM.get(id); if (u) { u.dest = [c.x, c.y]; u.manualDest = true; u.task = u.dep = null; u.atk = null; u.by = null; u.obeyT = 4.5; u.job = null; u.tw = u.twp = null; } }
         else if (c.type === "attack") for (const id of c.ids) { const u = this.uM.get(id); if (u && ((D.units[u.k] && D.units[u.k].dmg) || (u.k === "king" && u.kingBuff))) { u.atk = c.target; u.dest = null; u.task = u.dep = null; u.tw = u.twp = null; } }
         else if (c.type === "gather") for (const id of c.ids) { const u = this.uM.get(id), nd = S.n[c.n]; if (u && nd && nd.g > 0) { u.task = nd.id; u.an = null; u.tl = nd.t; u.dest = null; u.atk = null; u.dep = null; u.job = null; u.tw = u.twp = null; } }
         else if (c.type === "autoGarrison") {
@@ -2145,7 +2378,7 @@ var AKRules = (() => {
         if (u.k === "archer" || u.k === "mage") {
           this.ev({ k: "proj", kind: u.k === "mage" ? "orb" : "arrow", x0: u.x, y0: u.y - 8, x1: tgt.x, y1: tgt.y - 6, tr: S.s[u.side].tribe });
         } else {
-          this.ev({ k: "burst", x: tgt.x, y: tgt.y - 6, col: cr > 1 ? "#fde047" : "#ffffff", n: cr > 1 ? 10 : 5 });
+          this.ev({ k: "burst", x: tgt.x, y: tgt.y - 6, col: (u.godT > 0 || cr > 1) ? "#fde047" : "#ffffff", n: u.godT > 0 ? 12 : cr > 1 ? 10 : 5 });
         }
         this.ft(tgt.x, tgt.y - 14, "-" + Math.round(finalDm) + (cr > 1 ? "!" : "") + (r > 1 ? "↑" : ""), cr > 1 ? "#fde047" : r > 1 ? "#fdba74" : u.side ? "#fecaca" : "#ffffff");
       }
@@ -2164,7 +2397,14 @@ var AKRules = (() => {
       u.birdEyeT = Math.max(0, (u.birdEyeT || 0) - dt);
       u.obeyT = Math.max(0, (u.obeyT || 0) - dt);
       u.markT = Math.max(0, u.markT - dt); if (u.markT <= 0) u.markStacks = 0;
-      if (u.godT > 0) { u.godT = Math.max(0, u.godT - dt); if (u.godT === 0) { u.mh /= 2; u.hp = Math.min(u.hp, u.mh); } }
+      if (u.godT > 0) {
+        u.godT = Math.max(0, u.godT - dt);
+        if (u.godT === 0) {
+          u.mh /= 2; u.hp = Math.min(u.hp, u.mh);
+          sd.qRed = 0; sd.redDone = false; sd.godReady = false;
+          if (u.side === 0) this.say("GOD_END");
+        }
+      }
       if (u.hb !== null && this.bM.has(u.hb)) u.lv = this.bM.get(u.hb).lv;
       if (u.lv !== u.alv) { const nm = (u.k === "king" ? D.king.hp : D.units[u.k].hp) * tb.hp * (1 + L.unitHpPerLevel * (u.lv - 1)); u.hp += nm - u.mh; u.mh = nm; u.alv = u.lv; }
       const regRate = tb.reg * (u.godT > 0 ? 2 : 1);
@@ -2222,6 +2462,10 @@ var AKRules = (() => {
           }
           return;
         }
+        if (u.kingBuff && !u.atk && others > 0 && home) {
+          const [nearThreat, td] = this.near(S.u, home.x, home.y, o => this.isEnemy(u.side, o.side) && o.hp > 0 && (u.side === 0 ? o.visibleTo[0] : true));
+          if (nearThreat && td < 185) u.atk = { k: "unit", id: nearThreat.id };
+        }
         if (u.kingBuff && u.atk) {
           const t0 = this.ref(u.atk);
           if (t0 && t0.hp > 0) {
@@ -2265,9 +2509,17 @@ var AKRules = (() => {
               if (!T.clear(u.x, u.y, rx, ry)) continue;
               if (S.m.some(m => m.hp > 0 && hypot(m.x - rx, m.y - ry) < (m.isBoss ? 310 : 185))) continue;
               const minFoe = foes.length ? Math.min(...foes.map(f => hypot(rx - f.x, ry - f.y))) : 999;
+              let dirPen = 0;
+              for (const f of foes) {
+                const fdx = f.x - u.x, fdy = f.y - u.y, fd = hypot(fdx, fdy) || 1;
+                if (fd < 420) {
+                  const dot = ((rx - u.x) * fdx + (ry - u.y) * fdy) / (dist * fd);
+                  if (dot > 0.25) dirPen += dot * 260; // ห้ามสุ่มวงวิ่งสวนเข้าไปทางทัพศัตรู!
+                }
+              }
               const awayOld = home ? Math.min(260, hypot(rx - home.x, ry - home.y)) * 0.45 : 0;
               const nearRes = S.n.some(n => n.g > 0 && hypot(n.x - rx, n.y - ry) < 180) ? 45 : 0;
-              const sc = minFoe + awayOld + nearRes;
+              const sc = minFoe + awayOld + nearRes - dirPen;
               if (sc > bestScore) { bestScore = sc; bestPt = [rx, ry]; }
             }
             if (!bestPt) bestPt = [Math.max(160, Math.min(W - 160, u.x + 165)), Math.max(160, Math.min(H - 160, u.y))];
@@ -2333,6 +2585,12 @@ var AKRules = (() => {
       const K = Ku;
       if (u.k === "worker") { this.runWorker(u, dt, sd, home, sp, E, L); return; }
       if (u.k === "scout") {
+        // บันทึกจุดที่สอดแนมเดินผ่านแล้ว เพื่อไม่ให้เดินวนซ้ำที่เดิม (หมดอายุทุก 75 วิ เพื่อวนกลับมาเช็กราชาที่ย้ายเมืองได้)
+        if (!u.visitedPts) u.visitedPts = [];
+        if (!u.visitedPts.some(v => S.t - v[2] < 75 && hypot(v[0] - u.x, v[1] - u.y) < 210)) {
+          u.visitedPts.push([u.x, u.y, S.t]);
+          if (u.visitedPts.length > 24) u.visitedPts.shift();
+        }
         // หน่วยสอดแนมหลบเลี่ยงมอนสเตอร์ป่าและบอส ไม่เดินไปแจกชีวิตฟรี
         const [nearM, dmS] = this.near(S.m, u.x, u.y);
         if (nearM && dmS < (nearM.isBoss ? 255 : 155)) {
@@ -2343,36 +2601,81 @@ var AKRules = (() => {
             ex = Math.max(90, Math.min(W - 90, u.x + dx / dd * 90 - (-dy / dd) * 120));
             ey = Math.max(90, Math.min(H - 90, u.y + dy / dd * 90 - (dx / dd) * 120));
           }
-          u.dest = [ex, ey];
+          if (!u.manualDest) u.dest = [ex, ey];
           this.mv(u, ex, ey, sp * 1.1, dt, 8);
           return;
         }
-        // หน่วยสอดแนมเน้นสำรวจ ไม่ไล่ฆ่าหรือโซโล่ทหาร (ป้องกันตัวเฉพาะระยะประชิด <36px เท่านั้น)
-        const [es, ds] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : true));
-        if (es && ds < 36) {
-          if (u.cd === 0) this.strike(u, es, K, tb, sd, L, C);
+        // ถ้าผู้เล่นกดสั่งเดินเอง (manualDest) ให้วิ่งไปจุดที่สั่งจนถึงก่อน แล้วค่อยสำรวจอัตโนมัติต่อ
+        if (u.manualDest && u.dest) {
+          if (this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive + 6) || (S.t - u.mvT > 1.5)) {
+            u.manualDest = false; u.dest = null; u.mvT = S.t;
+          }
           return;
         }
-        // ป้องกันสอดแนมเดินติดตลิ่งแม่น้ำค้างเมื่อยังไม่มีสะพาน
+        // หน่วยสอดแนมเน้นสำรวจเปิดแมพ: ตีสวนขณะวิ่งผ่านได้แต่ห้ามหยุดยืนแลกหมัดจนตายฟรี!
+        const [es, ds] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && (u.side === 0 ? o.visibleTo[0] : (o.visibleTo[u.side] || hypot(o.x - u.x, o.y - u.y) < 120)));
+        if (es && ds <= K.rg + 6 && u.cd === 0) this.strike(u, es, K, tb, sd, L, C);
+        const canCross = !!tb.walkInWater || S.b.some(b => b.k === "bridge" && b.done);
+        const bridgeJustOpened = canCross && !u.wasCanCross;
+        u.wasCanCross = canCross;
         const stuckAtBank = u.dest && (S.t - u.mvT > 1.1);
-        if (!u.dest || stuckAtBank || this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive + 12)) {
+        if (!u.dest || bridgeJustOpened || stuckAtBank || this.mv(u, u.dest[0], u.dest[1], sp, dt, E.moveArrive + 16)) {
           u.mvT = S.t;
-          const canCross = !!tb.walkInWater || S.b.some(b => b.k === "bridge" && b.done);
-          const foeIdx = u.side === 0 ? (1 + ((this.rng.next() * S.numBots) | 0)) : 0;
-          const eBase = S.startPts[foeIdx] || [W / 2, H / 2];
-          if (canCross && !S.enemyScouted[u.side] && this.rng.next() < 0.65) {
-            u.dest = [
-              Math.max(120, Math.min(W - 120, eBase[0] + (this.rng.next() - 0.5) * 420)),
-              Math.max(120, Math.min(H - 120, eBase[1] + (this.rng.next() - 0.5) * 420))
-            ];
-          } else {
-            let picked = null;
-            for (let tr2 = 0; tr2 < 14; tr2++) {
-              const rx = 160 + this.rng.next() * (W - 320), ry = 160 + this.rng.next() * (H - 320);
-              if (T.isWater(rx, ry)) continue;
-              if (canCross || T.clear(u.x, u.y, rx, ry)) { picked = [rx, ry]; break; }
+          const isUnchecked = (px, py) => !u.visitedPts.some(v => S.t - v[2] < 75 && hypot(v[0] - px, v[1] - py) < 275);
+          const safeSpot = (px, py) => !T.isWater(px, py) && T.riverDist(px, py) > 80 && (!S.eiffel || hypot(px - S.eiffel.x, py - S.eiffel.y) > 270);
+          // เช็กว่ายังมีอาณาจักรศัตรูที่ยังไม่เห็นราชวัง (tc) อีกไหม (รองรับ 1–3 บอท และราชาหนีไปตั้งเมืองใหม่)
+          const hasUndiscoveredTc = Array.from({ length: S.numSides }, (_, si) => si).some(si => S.alive[si] && this.isEnemy(u.side, si) && !S.b.some(b => b.side === si && b.k === "tc" && b.discoveredBy[u.side]));
+          // ลำดับความน่าจะเป็นที่ราชาศัตรูอยู่: 0..3 = 4 มุมหลักของแผนที่, ถัดไป = จุดริมน้ำเผ่าคาปิบารา, ถัดไป = แนวปีก/กลางข้าง
+          const candPts = [
+            [460, 460], [W - 460, 460], [460, H - 470], [W - 460, H - 470]
+          ];
+          if (T.RV.length >= 4) {
+            for (const frac of [0.24, 0.5, 0.76]) {
+              const rp = T.RV[(T.RV.length * frac) | 0];
+              if (rp) {
+                candPts.push(T.nearestRiverBank(rp[0] + 240, rp[1], 105, S.eiffel ? [S.eiffel.x, S.eiffel.y] : null, 320));
+                candPts.push(T.nearestRiverBank(rp[0] - 240, rp[1], 105, S.eiffel ? [S.eiffel.x, S.eiffel.y] : null, 320));
+              }
             }
-            u.dest = picked || [Math.max(120, Math.min(W - 120, u.x + (this.rng.next() - 0.5) * 320)), Math.max(120, Math.min(H - 120, u.y + (this.rng.next() - 0.5) * 320))];
+          }
+          candPts.push(
+            [W * 0.5, 260], [W * 0.5, H - 260], [320, H * 0.5], [W - 320, H * 0.5],
+            [820, 460], [W - 820, 460], [820, H - 470], [W - 820, H - 470]
+          );
+          let bestP = null, bestSc = -1e9;
+          for (let idx = 0; idx < candPts.length; idx++) {
+            const [px, py] = candPts[idx];
+            if (!safeSpot(px, py)) continue;
+            if (home && hypot(px - home.x, py - home.y) < 520) continue; // ไม่เดินวนเฝ้าหลังบ้านตัวเอง
+            const sameBank = T.clear(u.x, u.y, px, py);
+            if (!canCross && !sameBank) continue;
+            const oppFromHome = home ? T.crossesRiver(home.x, home.y, px, py) : !sameBank;
+            let sc = 0;
+            if (isUnchecked(px, py)) sc += 600;
+            if (idx < 4) sc += 340; // ตรวจ 4 มุมหลักที่ราชามักตั้งเมืองก่อนเป็นอันดับแรกสุด!
+            else if (idx < 10) sc += 140; // รองลงมาคือแนวตลิ่งแม่น้ำ (จุดเกิดเผ่าคาปิบารา)
+            if (hasUndiscoveredTc && oppFromHome) sc += 150;
+            sc -= hypot(px - u.x, py - u.y) * 0.09;
+            sc += (this.rng.next() - 0.5) * 35;
+            if (sc > bestSc) { bestSc = sc; bestP = [px, py]; }
+          }
+          // ถ้ายังไม่มีสะพานและสำรวจฝั่งตัวเองครบแล้ว ให้วิ่งเลียบตลิ่งแม่น้ำส่องข้ามน้ำ (ระยะสายตา 420px)
+          if ((!bestP || bestSc < 150) && !canCross && T.RV.length >= 4) {
+            for (const frac of [0.2, 0.38, 0.62, 0.8]) {
+              const rp = T.RV[(T.RV.length * frac) | 0];
+              if (!rp) continue;
+              const bp = T.nearestRiverBank(u.x, rp[1], 105, S.eiffel ? [S.eiffel.x, S.eiffel.y] : null, 290);
+              if (safeSpot(bp[0], bp[1]) && T.clear(u.x, u.y, bp[0], bp[1])) {
+                const sc = (isUnchecked(bp[0], bp[1]) ? 320 : 60) - hypot(bp[0] - u.x, bp[1] - u.y) * 0.06;
+                if (sc > bestSc) { bestSc = sc; bestP = bp; }
+              }
+            }
+          }
+          if (bestP) {
+            u.dest = [Math.max(110, Math.min(W - 110, bestP[0])), Math.max(110, Math.min(H - 110, bestP[1]))];
+          } else {
+            const rx = 200 + this.rng.next() * (W - 400), ry = 200 + this.rng.next() * (H - 400);
+            u.dest = (!T.isWater(rx, ry) && (canCross || T.clear(u.x, u.y, rx, ry))) ? [rx, ry] : [W * 0.5, H * 0.24];
           }
         }
         return;
@@ -2480,6 +2783,39 @@ var AKRules = (() => {
           return;
         }
       }
+      // คำนวณจุดประจำการของทหารแต่ละตัวแบบกระจายเท่าๆ กันตามลำดับตัวที่ยังมีชีวิต (แก้บั๊กกระจุกอยู่ป้อมเดียว!)
+      const calcGuardPos = () => {
+        const freeMil = S.u.filter(o => o.side === u.side && o.k !== "king" && !D.units[o.k]?.civ && o.tw === null && o.twp === null);
+        const myIdx = Math.max(0, freeMil.indexOf(u));
+        const posts = S.b.filter(b => b.side === u.side && b.done && (b.k === "tower" || b.k === "barracks" || b.k === "tc"));
+        // โหมดตั้งรับ (def): ครึ่งหนึ่งตั้งแถวแนวกันชนหน้าฐานหันไปทางสะพาน/กลางแมพ อีกครึ่งกระจายเฝ้าป้อม
+        if (sd.mode === "def" && home && (myIdx % 2 === 0)) {
+          const [br] = this.near(S.b, home.x, home.y, b => b.k === "bridge" && b.done);
+          const fAng = atan2((br ? br.y : H * 0.5) - home.y, (br ? br.x : W * 0.5) - home.x);
+          const fIdx = (myIdx / 2) | 0, fTot = Math.ceil(freeMil.length / 2);
+          const row = (fIdx / 6) | 0, col = fIdx % 6, cols = Math.min(6, fTot - row * 6);
+          const ang = fAng + (col - (cols - 1) * 0.5) * 0.25, rad = 156 + row * 36;
+          const fx = Math.max(55, Math.min(W - 55, home.x + cos(ang) * rad));
+          const fy = Math.max(55, Math.min(H - 55, home.y + sin(ang) * rad));
+          if (!T.isWater(fx, fy) && !T.blocked(fx, fy)) return [fx, fy];
+        }
+        const p = posts.length ? posts[myIdx % posts.length] : home;
+        if (!p) return [u.x, u.y];
+        const pIdx = posts.length ? (myIdx % posts.length) : 0;
+        const slot = posts.length ? ((myIdx / posts.length) | 0) : myIdx;
+        const totAtP = posts.length ? Math.ceil((freeMil.length - pIdx) / posts.length) : freeMil.length;
+        const ring = (slot / 6) | 0, inRing = slot % 6, cntRing = Math.min(6, Math.max(1, totAtP - ring * 6));
+        const rad = (D.buildings[p.k]?.sz || 40) + 40 + ring * 34;
+        const ang = inRing * (Math.PI * 2 / cntRing) + (p.id * 0.65);
+        let gx = Math.max(55, Math.min(W - 55, p.x + cos(ang) * rad));
+        let gy = Math.max(55, Math.min(H - 55, p.y + sin(ang) * rad));
+        if (T.isWater(gx, gy) || T.blocked(gx, gy)) {
+          gx = Math.max(55, Math.min(W - 55, p.x + cos(ang + Math.PI) * rad * 0.85));
+          gy = Math.max(55, Math.min(H - 55, p.y + sin(ang + Math.PI) * rad * 0.85));
+        }
+        return [gx, gy];
+      };
+
       let tgt = null, stop = 0, flankMove = false;
       if (u.atk) {
         const t0 = this.ref(u.atk);
@@ -2488,7 +2824,7 @@ var AKRules = (() => {
       if (!tgt) {
         // ถ้าเพิ่งสั่งให้เดินหนี/กลับฐาน (obeyT > 0) ห้ามหิวคิลวิ่งไล่ตามศัตรูออกนอกระยะอาวุธ!
         if (u.obeyT > 0) {
-          if (eu && d <= K.rg + 6) { tgt = eu; stop = K.rg; }
+          if (eu && d <= K.rg + 8) { tgt = eu; stop = K.rg; }
         } else if (u.side >= 1) {
           // กลยุทธ์ซุนวู (Focus Fire) + ฮันนิบาล คานเน (Cavalry Flanking Backline)
           const scanR = u.k === "cav" ? C.aggroRange * 1.25 : Math.max(C.aggroRange, K.rg + 75);
@@ -2522,12 +2858,12 @@ var AKRules = (() => {
             if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
             else {
               // ยังไม่พบปราสาทใหม่ของศัตรูใน Fog of War -> กระจายกำลังออกลาดตระเวนค้นหาตามจุดต้องสงสัยแทนการมุดแมพโกง!
-              const sec = ((u.id + ((S.t / 16) | 0)) % 6);
+              const sec = ((u.id + ((S.t / 45) | 0)) % 6);
               const sPts = [
-                S.startPts[0] || [W * 0.25, H * 0.25],
-                [W * 0.22, H * 0.78], [W * 0.78, H * 0.22],
-                [W * 0.78, H * 0.78], [W * 0.22, H * 0.22],
-                [W * 0.5, H * 0.25]
+                S.startPts[0] || [460, 460],
+                [460, H - 470], [W - 460, 460],
+                [W - 460, H - 470], [460, 460],
+                [W * 0.5, 260]
               ];
               const sp0 = sPts[sec];
               if (!T.isWater(sp0[0], sp0[1])) {
@@ -2538,38 +2874,106 @@ var AKRules = (() => {
           }
         } else {
           const by = u.by !== null ? this.uM.get(u.by) : undefined;
-          if (by && by.hp > 0 && this.isEnemy(u.side, by.side) && hypot(by.x - u.x, by.y - u.y) < C.retaliateRange) { tgt = by; stop = K.rg; }
-          else if (eu && d < C.aggroRange) { tgt = eu; stop = K.rg; }
-          else if (em && dmMon < C.aggroRange * 0.8) { tgt = em; stop = K.rg; }
-          else if (sd.mode === "atk") {
-            const [eb] = this.near(S.b, u.x, u.y, o => this.isEnemy(u.side, o.side) && o.discoveredBy[0]), t2 = eb || eu;
-            if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+          const nearOwnBase = S.b.some(b => b.side === 0 && b.k !== "bridge" && hypot(b.x - u.x, b.y - u.y) < 380);
+          if (sd.mode === "idle") {
+            // 🏰 โหมดเฝ้าป้อม: ถ้าอยู่นอกฐานให้รีบถอนทัพกลับเข้าป้อม (ตีเฉพาะตัวที่ขวางระยะประชิด) พอถึงป้อมค่อยเฝ้าระยะป้อม
+            const [gx, gy] = calcGuardPos();
+            if (hypot(u.x - gx, u.y - gy) > 195) {
+              if (eu && d <= K.rg + 12) { tgt = eu; stop = K.rg; }
+            } else {
+              if (eu && d < C.aggroRange) { tgt = eu; stop = K.rg; }
+              else if (em && dmMon < C.aggroRange * 0.75) { tgt = em; stop = K.rg; }
+            }
+          } else if (sd.mode === "def") {
+            // 🛡️ โหมดตั้งรับ: สกัดศัตรูที่บุกเข้าเขตฐาน (<380px จากตึกเรา) แต่ไม่ไล่เตลิดข้ามแมพ
+            const [invader] = this.near(S.u, u.x, u.y, o => this.isEnemy(0, o.side) && o.visibleTo[0] && S.b.some(b => b.side === 0 && b.k !== "bridge" && hypot(b.x - o.x, b.y - o.y) < 380));
+            if (invader) { tgt = invader; stop = K.rg; }
+            else if (!nearOwnBase) {
+              if (eu && d <= K.rg + 12) { tgt = eu; stop = K.rg; }
+            } else if (by && by.hp > 0 && this.isEnemy(0, by.side) && hypot(by.x - u.x, by.y - u.y) < C.retaliateRange) { tgt = by; stop = K.rg; }
+            else if (eu && d < C.aggroRange) { tgt = eu; stop = K.rg; }
+            else if (em && dmMon < C.aggroRange * 0.8) { tgt = em; stop = K.rg; }
+          } else if (sd.mode === "atk") {
+            // 🔥 โหมดบุก: บุกตึก/ทัพศัตรูที่พบ และถ้ายังไม่เปิดแมพฐานศัตรู จะเดินทัพข้ามสะพานไปบุกค้นหามุมฝั่งตรงข้ามอัตโนมัติ!
+            if (by && by.hp > 0 && this.isEnemy(0, by.side) && hypot(by.x - u.x, by.y - u.y) < C.retaliateRange) { tgt = by; stop = K.rg; }
+            else if (eu && d < C.aggroRange * 1.25) { tgt = eu; stop = K.rg; }
+            else if (em && dmMon < C.aggroRange * 0.75) { tgt = em; stop = K.rg; }
+            else {
+              const [eb] = this.near(S.b, u.x, u.y, o => this.isEnemy(0, o.side) && o.k !== "bridge" && o.discoveredBy[0]), t2 = eb || eu;
+              if (t2) { tgt = t2; stop = K.rg + (eb ? D.buildings[eb.k].sz : 0); }
+              else {
+                const canCross = !!tb.walkInWater || S.b.some(b => b.k === "bridge" && b.done);
+                const rawCands = [
+                  [460, 460], [W - 460, 460], [460, H - 470], [W - 460, H - 470]
+                ];
+                if (T.RV.length >= 4) {
+                  for (const frac of [0.26, 0.74]) {
+                    const rp = T.RV[(T.RV.length * frac) | 0];
+                    if (rp) {
+                      rawCands.push(T.nearestRiverBank(rp[0] + 240, rp[1], 105, S.eiffel ? [S.eiffel.x, S.eiffel.y] : null, 320));
+                      rawCands.push(T.nearestRiverBank(rp[0] - 240, rp[1], 105, S.eiffel ? [S.eiffel.x, S.eiffel.y] : null, 320));
+                    }
+                  }
+                }
+                const cands = rawCands.filter(p => !T.isWater(p[0], p[1]) && (!home || hypot(p[0] - home.x, p[1] - home.y) > 620) && (canCross || T.clear(u.x, u.y, p[0], p[1])));
+                if (canCross && home) {
+                  const oppCorners = cands.slice(0, 4).filter(p => T.crossesRiver(home.x, home.y, p[0], p[1]));
+                  const oppAll = cands.filter(p => T.crossesRiver(home.x, home.y, p[0], p[1]));
+                  const pickPool = oppCorners.length ? [...oppCorners, ...oppAll.filter(p => !oppCorners.includes(p))] : oppAll;
+                  if (pickPool.length) cands.splice(0, cands.length, ...pickPool);
+                }
+                if (cands.length) {
+                  if (u.atkWpIdx === undefined) u.atkWpIdx = u.id % Math.min(cands.length, 2);
+                  const ap = cands[u.atkWpIdx % cands.length];
+                  if (this.mv(u, ap[0], ap[1], sp, dt, 48)) u.atkWpIdx = (u.atkWpIdx + 1) % cands.length;
+                  return;
+                }
+              }
+            }
           }
         }
       }
       if (tgt) {
-        let tx = tgt.x, ty = tgt.y;
+        let tx = tgt.x, ty = tgt.y, moveStop = stop;
         if (flankMove) {
           const dx = tgt.x - u.x, dy = tgt.y - u.y, dd = hypot(dx, dy) || 1;
           const fSign = (u.id % 2 ? 1 : -1);
           tx = Math.max(40, Math.min(W - 40, tgt.x + (-dy / dd) * 42 * fSign));
           ty = Math.max(40, Math.min(H - 40, tgt.y + (dx / dd) * 42 * fSign));
+        } else if (K.rg < 50) {
+          // ระบบโอบล้อมเป้าหมาย (Surround Slot): กระจายทหารประชิดออกซ้าย-ขวารอบเป้าหมายเพื่อรุมฟันพร้อมกันทุกตัว ไม่ต่อแถวรอคิว!
+          const isBld = !!(D.buildings[tgt.k]);
+          const pack = S.u.filter(o => o.side === u.side && o.k !== "king" && !D.units[o.k]?.civ && D.units[o.k].rg < 50 && hypot(o.x - tgt.x, o.y - tgt.y) < stop + 135);
+          if (pack.length > 1) {
+            const sIdx = Math.max(0, pack.indexOf(u));
+            let cx = 0, cy = 0;
+            for (const o of pack) { cx += o.x; cy += o.y; }
+            cx /= pack.length; cy /= pack.length;
+            const baseAng = atan2(cy - tgt.y, cx - tgt.x);
+            const off = sIdx === 0 ? 0 : (((sIdx + 1) >> 1) * (sIdx % 2 ? 1 : -1)) * (isBld ? 0.44 : 0.72);
+            const ringR = Math.max(14, stop - 3);
+            const sx = Math.max(35, Math.min(W - 35, tgt.x + cos(baseAng + off) * ringR));
+            const sy = Math.max(35, Math.min(H - 35, tgt.y + sin(baseAng + off) * ringR));
+            if (!!tb.walkInWater || !T.blocked(sx, sy)) { tx = sx; ty = sy; moveStop = 6; }
+          }
         }
-        if (this.mv(u, tx, ty, sp, dt, stop) && u.cd === 0) this.strike(u, tgt, K, tb, sd, L, C);
+        const arrived = this.mv(u, tx, ty, sp, dt, moveStop);
+        const distToTgt = hypot(tgt.x - u.x, tgt.y - u.y);
+        if ((distToTgt <= stop + 5 || (arrived && distToTgt <= stop + 10)) && u.cd === 0) {
+          this.strike(u, tgt, K, tb, sd, L, C);
+        } else if (u.cd === 0 && K.rg < 50) {
+          // ถ้าเพื่อนบังช่องหน้าเป้าหลักอยู่ ให้ฟันศัตรูตัวข้างๆ ที่อยู่ในระยะดาบทันที ไม่ยืนรอนิ่งๆ!
+          const [altE, altD] = this.near(S.u, u.x, u.y, o => this.isEnemy(u.side, o.side) && o.hp > 0 && (u.side === 0 ? o.visibleTo[0] : true));
+          if (altE && altD <= K.rg + 5) this.strike(u, altE, K, tb, sd, L, C);
+        }
       }
       else {
         // ถ้ายืนยึดหอไอเฟลอยู่ ห้ามเดินหนีกลับป้อมจนกว่าจะยึดเสร็จ!
         if (S.eiffel && !S.eiffel.sealed && S.eiffel.owner !== u.side && hypot(u.x - S.eiffel.x, u.y - S.eiffel.y) <= D.eiffel.captureRadius) {
           return;
         }
-        // ไม่พบศัตรู -> กระจายไปประจำการตามค่ายทหาร (ป้อมทหาร), หอคอย และปราสาท แบบคละเฉลี่ยเท่าๆ กัน
-        const posts = S.b.filter(b => b.side === u.side && b.done && (b.k === "barracks" || b.k === "tower" || b.k === "tc"));
-        const p = posts.length ? posts[u.id % posts.length] : home;
-        if (p) {
-          const ang = ((u.id * 1.618) % 1) * Math.PI * 2;
-          const rad = p.k === "tc" ? 88 : 54;
-          this.mv(u, p.x + cos(ang) * rad, p.y + sin(ang) * rad, sp, dt, 8);
-        }
+        const [gx, gy] = calcGuardPos();
+        this.mv(u, gx, gy, sp, dt, 10);
       }
     }
     runWorker(u, dt, sd, home, sp, E, L) {
@@ -2666,7 +3070,7 @@ const SIDE_COLS = ['#4ade80', '#ef4444', '#a855f7', '#38bdf8'];
 const W = DATA.world.W, H = DATA.world.H, TICK = DATA.world.tick;
 const RI = { f: '🍖', w: '🌲', s: '⛰️', v: '💎', a: '🌸' }, NI = { w: '🌲', s: '⛰️', f: '🍓', a: '🌸' };
 const QE = { worker: '👷', scout: '🦅', sword: '🗡', archer: '🏹', cav: '🐎', mage: '🪄' };
-let DIFF = 1, NUM_BOTS = 1, BOT_MODE = 'ffa', SELECTED_TRIBE = 'bear', PALACE_NAME = 'ราชวังของฉัน';
+let DIFF = 1, NUM_BOTS = 2, BOT_MODE = 'ffa', GAME_MODE = 'brawl', SELECTED_TRIBE = 'bear', ACTIVE_TRIBE = 'bear', PALACE_NAME = 'ราชวังของฉัน';
 let GAME_ACTIVE = false, PZ = 0, EDIT_LAYOUT = false, ACTIVE_CAT = null;
 
 function safeGetLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2769,7 +3173,7 @@ const HELP_HTML = `
   <b>• แตะค้าง 0.25 วิแล้วลาก:</b> ตีกรอบเลือกกลุ่มทหารทันที (ปัดทันที = เลื่อนกล้อง) • <b>แตะ 2 ครั้งที่ยูนิต:</b> เลือกชนิดเดียวกันทั้งจอ!<br>
   <b>• ปุ่มกลมขวาล่าง (สไตล์ ROV):</b> 👑 สกิลราชา (คูลดาวน์ 45 วิ) • 🏰/🛡️/🔥 สลับโหมดทัพ (เฝ้าป้อม/ตั้งรับ/บุก) • 📣 รวมพลฉุกเฉิน<br>
   <b>• ระบบชนะทางยูนิต:</b> 🗡 ทหารดาบ ชนะ 🐎 ทหารม้า • 🐎 ทหารม้า ชนะ 🏹 นักธนู • 🏹 นักธนู ชนะ 🗡 ทหารดาบ (ดาเมจ ×1.5)<br>
-  <b>• หอไอเฟลพฤกษา &amp; บอสกลางแมพ 🗼🌿:</b> ปราบบอส 🐉 รับสมบัติใหญ่ (🌸+4, 💎+60, 🍖+120) และปลดผนึกหอไอเฟลให้ยืนยึด 8 วิ (เปิดแมพ + ได้แร่แวรูนต่อเนื่อง + เกราะทั้งเผ่า +15%)<br>
+  <b>• หอไอเฟลพฤกษา &amp; บอสกลางแมพ 🗼🌿:</b> ปราบบอส 🐉 รับสมบัติใหญ่ (🌸+4, 💎+60, 🍖+120) + สำเร็จเควสแดงเพื่ออัญเชิญร่างสถิตเทพที่แท่นบูชา ⛩ และปลดผนึกหอไอเฟลให้ยืนยึด 8 วิ (บอสเกิดใหม่ทุก 5 นาที)<br>
   <b>• บอท 1–3 อาณาจักร:</b> เลือกได้ทั้งโหมด ⚔️ ตะลุมบอน (FFA ตีกันเองด้วย) และ 🤝 บอทรุมเรา • กด ⚙️ → 🛠️ เพื่อย้ายตำแหน่งปุ่มกลม
 </div>`;
 $('mHelp').onclick = () => { $('settingsMenu').classList.remove('open'); openPause(true); };
@@ -2804,7 +3208,7 @@ document.addEventListener('pointerdown', e => {
   if (e.target && e.target.closest && e.target.closest('#top, #qhud, #cmdDock, .moveable, #bp, #settingsMenu')) wakeHUD();
 });
 $('qYellowCard').onclick = () => { wakeHUD(); say('📜 เควสเหลือง: ตัดไม้หรือปราบมอนสเตอร์ครบ 5 ครั้ง รับพรสุ่ม 45 วิ!'); };
-$('qRedCard').onclick = () => { wakeHUD(); say('⛩ เควสแดง: ปราบมอนสเตอร์ครบ 3 ครั้ง แล้วลากทหารไปแท่นบูชาเพื่ออัญเชิญเทพ'); };
+$('qRedCard').onclick = () => { wakeHUD(); say('⛩ เควสแดง: ปราบบอสผู้พิทักษ์หอไอเฟล 🐉 1 ตัว แล้วลากทหารไปแท่นบูชาเพื่ออัญเชิญเทพ!'); };
 
 function clampElToViewport(el) {
   if (!el.style.left || !el.style.top || el.style.left === 'auto' || el.style.top === 'auto') return;
@@ -2972,39 +3376,107 @@ $('btnCatBuild').onclick = () => { wakeHUD(); if (!EDIT_LAYOUT) toggleCat('build
 $('btnCatUnit').onclick  = () => { wakeHUD(); if (!EDIT_LAYOUT) toggleCat('unit'); };
 $('btnCatItem').onclick  = () => { wakeHUD(); if (!EDIT_LAYOUT) toggleCat('item'); };
 
-// START FLOW: PAGE 1 -> PAGE 2 (double tap tribe for details)
-$('btnConfirmName').onclick = () => {
-  SND.init();
-  PALACE_NAME = ($('palaceName').value || '').trim() || 'ราชวังของฉัน';
-  $('st1').style.display = 'none';
-  $('st2').style.display = 'flex';
+// 4-STEP START FLOW: 1. LOADING -> 2. MODE (BRAWL vs PVP 1v1) -> 3. TRIBE (+ RANDOM & KING PORTRAIT) -> 4. PALACE NAME & START!
+const TRIBE_DEFAULTS = {
+  bear: 'ป้อมปราการหมีเหล็ก', wolf: 'หุบเขาเขี้ยวหมาป่า',
+  capybara: 'นครริมน้ำคาปิบารา', bird: 'หอคอยเวหานกอินทรี',
+  random: 'ราชวังแห่งโชคชะตา'
 };
-let lastTribeTap = { tr: '', t: 0 }, detailOpenFor = '';
+const TRIBE_THEMES = {
+  bear:     'linear-gradient(155deg, #92400e, #451a03)',
+  wolf:     'linear-gradient(155deg, #7f1d1d, #1e1b4b)',
+  capybara: 'linear-gradient(155deg, #0369a1, #134e4a)',
+  bird:     'linear-gradient(155deg, #047857, #1e293b)',
+  random:   'linear-gradient(155deg, #6d28d9, #1e1b4b)'
+};
+function showStartStep(id) {
+  ['stLoad', 'stMode', 'stTribe', 'stName'].forEach(s => { const el = $(s); if (el) el.style.display = (s === id) ? 'flex' : 'none'; });
+}
+// Step 1: Smooth 1.6s Loading Screen (tap anywhere to skip)
+{
+  let loadPct = 0, loadDone = false;
+  const finishLoad = () => { if (loadDone) return; loadDone = true; showStartStep('stMode'); };
+  $('stLoad').onclick = () => { SND.init(); finishLoad(); };
+  const msgs = ['กำลังเนรมิตผืนป่าและสายน้ำ...', 'กำลังปลุกบอสผู้พิทักษ์หอไอเฟล...', 'กำลังเรียกรวมพลเหล่าอาณาจักร...', 'พร้อมออกศึกแล้ว!'];
+  const lTimer = setInterval(() => {
+    if (loadDone) { clearInterval(lTimer); return; }
+    loadPct = Math.min(100, loadPct + 4);
+    if ($('loadFill')) $('loadFill').style.width = loadPct + '%';
+    const mi = Math.min(msgs.length - 1, (loadPct / 28) | 0);
+    if ($('loadStatus')) $('loadStatus').textContent = `${msgs[mi]} ${loadPct}%`;
+    if (loadPct >= 100) { clearInterval(lTimer); setTimeout(finishLoad, 200); }
+  }, 60);
+}
+function renderTribeDetail(tr) {
+  const box = $('tribeDetail');
+  if (tr === 'random') {
+    box.innerHTML = `<div class="king-portrait" style="background:${TRIBE_THEMES.random}">
+        <div class="kp-crown">👑</div>
+        <div class="kp-face">🎲</div>
+        <div class="kp-lbl">ราชาสุ่มเผ่า</div>
+      </div>
+      <div class="tribe-info">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:15px;font-weight:700;color:#fde68a">🎲 โหมดสุ่มเผ่าพันธุ์</span>
+          <button type="button" onclick="$('tribeDetail').classList.remove('open')" style="border:0;border-radius:6px;background:rgba(255,255,255,0.16);color:#fff;padding:2px 8px;font-size:11px;cursor:pointer">✕</button>
+        </div>
+        <div><b>รูปแบบ:</b> ระบบจะสุ่ม 1 ใน 4 เผ่า (🐻 หมี / 🐺 หมาป่า / 🦫 คาปิบารา / 🐦 นก) ให้อัตโนมัติเมื่อเริ่มศึก!</div>
+        <div class="skill-box"><b>👑 สกิลราชา:</b> รับสกิลประจำเผ่าที่สุ่มได้ทันทีเมื่อเริ่มเกม (คูลดาวน์ 45 วิ)</div>
+      </div>`;
+    box.classList.add('open');
+    return;
+  }
+  const T = DATA.tribes[tr], sk = DATA.royalSkills[tr];
+  box.innerHTML = `<div class="king-portrait" style="background:${TRIBE_THEMES[tr]}">
+      <div class="kp-crown">👑</div>
+      <div class="kp-face">${T.emoji}</div>
+      <div class="kp-lbl">ราชา${T.name}</div>
+    </div>
+    <div class="tribe-info">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:15px;font-weight:700;color:#fde68a">${T.emoji} เผ่า${T.name}</span>
+        <button type="button" onclick="$('tribeDetail').classList.remove('open')" style="border:0;border-radius:6px;background:rgba(255,255,255,0.16);color:#fff;padding:2px 8px;font-size:11px;cursor:pointer">✕</button>
+      </div>
+      <div><b>ความสามารถ:</b> ${T.ability}</div>
+      <div><b>คุณสมบัติ:</b> ${T.traits}</div>
+      <div><b>จุดเด่น:</b> ${T.pros} • <b>จุดด้อย:</b> ${T.cons}</div>
+      <div class="skill-box"><b>👑 สกิลราชา (${sk.icon} ${sk.name}):</b> ${sk.desc}</div>
+    </div>`;
+  box.classList.add('open');
+}
+// Step 2: Mode Selection
+function enterTribeStep(mode) {
+  SND.init();
+  GAME_MODE = mode;
+  if (mode === 'pvp') {
+    NUM_BOTS = 1; BOT_MODE = 'ffa';
+    $('tribeModeTitle').textContent = '🏆 โหมด PvP (ดวลเดี่ยว 1v1) • เลือกเผ่า';
+    $('botOptsRow').style.display = 'none';
+  } else {
+    if (NUM_BOTS < 1) NUM_BOTS = 2;
+    $('tribeModeTitle').textContent = '⚔️ โหมดตะลุมบอน • เลือกเผ่า';
+    $('botOptsRow').style.display = 'flex';
+    document.querySelectorAll('.bot-cnt').forEach(x => x.classList.toggle('selected', +x.dataset.bc === NUM_BOTS));
+    document.querySelectorAll('.bot-md').forEach(x => x.classList.toggle('selected', x.dataset.bm === BOT_MODE));
+  }
+  renderTribeDetail(SELECTED_TRIBE);
+  showStartStep('stTribe');
+}
+$('btnModeBrawl').onclick = () => enterTribeStep('brawl');
+$('btnModePvp').onclick = () => enterTribeStep('pvp');
+$('btnBackMode').onclick = () => showStartStep('stMode');
+
+// Step 3: Tribe (+ Random) + King Portrait Detail + Difficulty + Bots
+let detailOpenFor = 'bear';
 document.querySelectorAll('.tribe-card').forEach(btn => {
   btn.onclick = () => {
-    const tr = btn.dataset.tr, now = Date.now();
+    const tr = btn.dataset.tr;
+    const box = $('tribeDetail');
+    const wasSame = (SELECTED_TRIBE === tr && detailOpenFor === tr && box.classList.contains('open'));
     SELECTED_TRIBE = tr;
     document.querySelectorAll('.tribe-card').forEach(x => x.classList.toggle('selected', x.dataset.tr === tr));
-    if (lastTribeTap.tr === tr && (now - lastTribeTap.t) < 420) {
-      const box = $('tribeDetail');
-      if (detailOpenFor === tr && box.classList.contains('open')) {
-        box.classList.remove('open'); detailOpenFor = '';
-      } else {
-        const T = DATA.tribes[tr];
-        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-            <span style="font-size:16px;font-weight:700;color:#fde68a">${T.emoji} เผ่า${T.name}</span>
-            <button type="button" onclick="$('tribeDetail').classList.remove('open')" style="border:0;border-radius:6px;background:rgba(255,255,255,0.16);color:#fff;padding:2px 8px;font-size:12px;cursor:pointer">✕ ปิด</button>
-          </div>
-          <b>ความสามารถ:</b> ${T.ability}<br>
-          <b>คุณสมบัติ:</b> ${T.traits}<br>
-          <b>จุดเด่น:</b> ${T.pros}<br>
-          <b>จุดด้อย:</b> ${T.cons}`;
-        box.classList.add('open'); detailOpenFor = tr;
-      }
-      lastTribeTap = { tr: '', t: 0 };
-    } else {
-      lastTribeTap = { tr, t: now };
-    }
+    if (wasSame) { box.classList.remove('open'); detailOpenFor = ''; }
+    else { renderTribeDetail(tr); detailOpenFor = tr; }
   };
 });
 document.querySelectorAll('.diff-btn[data-d]').forEach(btn => {
@@ -3025,18 +3497,41 @@ document.querySelectorAll('.bot-md').forEach(btn => {
     document.querySelectorAll('.bot-md').forEach(x => x.classList.toggle('selected', x.dataset.bm === BOT_MODE));
   };
 });
-$('btnStartGame').onclick = () => { SND.init(); $('tribeDetail').classList.remove('open'); initGame(SELECTED_TRIBE); };
+$('btnToName').onclick = () => {
+  const modeLbl = GAME_MODE === 'pvp' ? '🏆 PvP 1v1' : `⚔️ ตะลุมบอน (${BOT_MODE === 'coop' ? 'บอทรุม' : 'FFA'})`;
+  const trLbl = SELECTED_TRIBE === 'random' ? '🎲 สุ่มเผ่า' : `${DATA.tribes[SELECTED_TRIBE].emoji} เผ่า${DATA.tribes[SELECTED_TRIBE].name}`;
+  const dfLbl = ['ง่าย', 'กลาง', 'ยาก'][DIFF] || 'กลาง';
+  const botLbl = GAME_MODE === 'pvp' ? 'ดวล 1v1' : `${NUM_BOTS} บอท`;
+  $('matchSummary').textContent = `${modeLbl} • ${trLbl} • ${dfLbl} • ${botLbl}`;
+  $('palaceName').placeholder = TRIBE_DEFAULTS[SELECTED_TRIBE] || 'ราชวังของฉัน';
+  showStartStep('stName');
+};
+$('btnBackTribe').onclick = () => showStartStep('stTribe');
+
+// Step 4: Palace Name -> Start Game!
+function resolveTribe(tr) {
+  if (tr !== 'random') return tr;
+  const all = Object.keys(DATA.tribes);
+  return all[(Math.random() * all.length) | 0];
+}
+$('btnStartGame').onclick = () => {
+  SND.init();
+  ACTIVE_TRIBE = resolveTribe(SELECTED_TRIBE);
+  PALACE_NAME = ($('palaceName').value || '').trim() || TRIBE_DEFAULTS[ACTIVE_TRIBE] || 'ราชวังของฉัน';
+  $('tribeDetail').classList.remove('open');
+  initGame(ACTIVE_TRIBE);
+};
 $('rsSame').onclick = () => {
   SND.init();
   $('ov').style.display = 'none';
   if (S) S.over = true;
-  initGame(SELECTED_TRIBE, MS);
+  initGame(ACTIVE_TRIBE, MS);
 };
 $('rs').onclick = () => {
   $('ov').style.display = 'none';
   if (S) S.over = true;
   setGameUI(false);
-  $('st1').style.display = 'flex';
+  showStartStep('stMode');
 };
 
 // STRINGS
@@ -3058,13 +3553,14 @@ const STR = {
   KING_RELOC_START: '🚩 เหลือราชาคนเดียว! กดปุ่มส้มหรือแตะวงใน 18 วิ (อยู่ครบ 10 วิเพื่อตั้งปราสาทใหม่)',
   KING_REBUILT_OK: '🏰 สร้างปราสาทใหม่ (Lv1) สำเร็จ! ปราสาทเก่าหายและบัพเผ่าถูกรีเซ็ต',
   RALLY_OK: '📣 รวมพลฉุกเฉิน! ทหารกำลังกลับฐาน',
-  QUEST_YELLOW_OK: '📜 เควสสีเหลืองสำเร็จ!', QUEST_RED_OK: '⛩ เควสแดงครบ! ไปที่แท่นบูชาเพื่ออัญเชิญเทพ',
+  QUEST_YELLOW_OK: '📜 เควสสีเหลืองสำเร็จ!', QUEST_RED_OK: '⛩ เควสแดงสำเร็จ! ไปที่แท่นบูชาเพื่ออัญเชิญเทพสถิต',
   QUEST_YELLOW_BLESS_GATHER: '✨ ได้รับพร! ⛏ ขุดไว +50% (45 วิ)',
   QUEST_YELLOW_BLESS_DMG: '✨ ได้รับพร! ⚔ โจมตีแรงขึ้น +35% (45 วิ)',
   QUEST_YELLOW_BLESS_SPEED: '✨ ได้รับพร! ⚡ วิ่งไวขึ้น +30% (45 วิ)',
   QUEST_YELLOW_BLESS_HP: '✨ ได้รับพร! ❤️ ฟื้นเลือดต่อเนื่อง (45 วิ)',
   BLESSING_END: 'พรเควสเหลืองหมดแล้ว — เริ่มทำเควสใหม่ได้!',
-  GOD_NOT_READY: 'ต้องทำเควสแดงให้ครบ 3 ครั้งก่อน', GOD_NO_UNIT: 'ลากทหารเข้ามาใกล้แท่นบูชาก่อน', GOD_OK: '⛩ อัญเชิญเทพสำเร็จ!',
+  GOD_NOT_READY: 'ต้องปราบบอสผู้พิทักษ์หอไอเฟล 🐉 1 ตัวก่อน', GOD_NO_UNIT: 'ลากทหารเข้ามาใกล้แท่นบูชาก่อน', GOD_OK: '⛩✨ อัญเชิญเทพสถิตสำเร็จ! ทหารเปล่งประกายพลังทวีคูณ 90 วิ',
+  GOD_END: '✨ พลังเทพสถิตหมดเวลาแล้ว — เควสแดงรีเซ็ตให้ล่าบอสรอบถัดไปได้!',
   GOD_ENEMY: '⚠️ ศัตรูอัญเชิญร่างสถิตเทพลงสู่สนามรบ!',
   BRIDGE_BUILT_PLAYER: '🌉 สร้างสะพานเชื่อมแม่น้ำสำเร็จแล้ว!',
   BRIDGE_BUILT_ENEMY: '⚠️ ศัตรูสร้างสะพานเชื่อมแม่น้ำแล้ว! ระวังทัพบุก',
@@ -3151,7 +3647,7 @@ function initGame(tr, keepSeed) {
   sim = new Rules.Sim(DATA, { mapSeed: MS, tribe: tr, difficulty: DIFF, numBots: NUM_BOTS, botMode: BOT_MODE, palaceName: PALACE_NAME });
   S = sim.S; V.ft = []; V.proj = []; V.ptc = []; V.shake = 0; V.msg = ''; V.msgT = 0; V.al = null;
   ui = { sel: [], build: null, selm: 0, place: 1, sb: null }; zm = 1;
-  $('st2').style.display = 'none'; $('ov').style.display = 'none';
+  ['stLoad', 'stMode', 'stTribe', 'stName', 'ov'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
   setGameUI(true); setBarCollapsed(false); center();
   say(tr === 'capybara' ? 'แตะริมน้ำเพื่อสร้าง ' + PALACE_NAME : 'แตะที่พื้นเพื่อสร้าง ' + PALACE_NAME);
 }
@@ -3349,16 +3845,36 @@ function draw() {
     if (u.side !== 0 && !u.visibleTo[0]) continue;
     const tb = DATA.tribes[S.s[u.side].tribe], cav = u.k === 'cav';
     const sCol = SIDE_COLS[u.side % SIDE_COLS.length];
+    const isGod = u.godT > 0;
+    if (isGod) {
+      // ร่างสถิตเทพเปล่งประกาย: ออร่าสีทองเรืองแสง + วงเวทหมุนใต้เท้า + ละอองดาวสีทอง
+      const pulse = 0.78 + Math.sin(S.t * 6.5) * 0.22;
+      const gRad = (cav ? 46 : 38) * pulse;
+      const grd = g.createRadialGradient(u.x, u.y - (cav ? 6 : 0), 4, u.x, u.y - (cav ? 6 : 0), gRad);
+      grd.addColorStop(0, 'rgba(254,249,195,0.88)');
+      grd.addColorStop(0.45, 'rgba(250,204,21,0.46)');
+      grd.addColorStop(1, 'rgba(250,204,21,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(u.x, u.y - (cav ? 6 : 0), gRad, 0, 7); g.fill();
+      g.save(); g.translate(u.x, u.y + (cav ? 14 : 10)); g.rotate(S.t * 2.4);
+      g.strokeStyle = 'rgba(253,224,71,0.92)'; g.lineWidth = 2.6; g.setLineDash([7, 5]);
+      g.beginPath(); g.arc(0, 0, cav ? 30 : 25, 0, 7); g.stroke();
+      g.setLineDash([]); g.restore();
+      if (Math.random() < 0.38) {
+        V.ptc.push({ x: u.x + (Math.random() - 0.5) * 28, y: u.y + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 14, vy: -24 - Math.random() * 22, t: 0, dur: 0.55, col: Math.random() < 0.5 ? '#fef08a' : '#ffffff', sz: 2.5 + Math.random() * 1.8 });
+      }
+    }
     if (u.bearShieldT > 0) { g.strokeStyle = '#fbbf24'; g.lineWidth = 2.5; g.beginPath(); g.arc(u.x, u.y, 22, 0, 7); g.stroke(); }
     if (u.wolfHowlT > 0) { g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(u.x, u.y, 21, 0, 7); g.stroke(); }
-    if (ui.sel.includes(u.id)) { g.strokeStyle = '#ffe066'; g.lineWidth = 2.5; g.beginPath(); g.arc(u.x, u.y, 24, 0, 7); g.stroke(); }
+    if (ui.sel.includes(u.id)) { g.strokeStyle = '#ffe066'; g.lineWidth = 2.5; g.beginPath(); g.arc(u.x, u.y, isGod ? 30 : 24, 0, 7); g.stroke(); }
     if (cav) {
-      E('🐎', u.x, u.y + 10, 48);
+      E('🐎', u.x, u.y + 10, isGod ? 58 : 48);
       if (S.t - u.mvT < 0.12 && Math.random() < 0.35) {
         V.ptc.push({ x: u.x + (Math.random() - 0.5) * 10, y: u.y + 18, vx: (Math.random() - 0.5) * 18, vy: -8 - Math.random() * 10, t: 0, dur: 0.32, col: 'rgba(226,214,185,0.75)', sz: 3.5 });
       }
     }
-    E(u.k === 'scout' ? '🦅' : tb.emoji, u.x, u.y - (cav ? 18 : 0), u.k === 'king' ? 42 : 34);
+    const uSz = (u.k === 'king' ? 42 : 34) * (isGod ? 1.26 : 1);
+    E(u.k === 'scout' ? '🦅' : tb.emoji, u.x, u.y - (cav ? 18 : 0), uSz);
+    if (isGod) E(`✨🔱${Math.ceil(u.godT)}s`, u.x, u.y - (cav ? 56 : 42), 16);
     if (u.k === 'king') E(u.kingBuff ? `👑⚡${Math.ceil(u.kingBuffT)}s` : '👑', u.x, u.y - 36, 20);
     if (u.k === 'sword') E('⚔️', u.x + 17, u.y + 15, 18);
     if (u.k === 'archer') E('🏹', u.x + 17, u.y + 15, 18);
@@ -3688,7 +4204,7 @@ function draw() {
           $('bpGar').style.display = 'none'; $('bpUngar').style.display = 'none';
         }
       } else {
-        $('bpd').textContent = sb.k === 'altar' ? 'ทำเควสแดงครบ 3 ครั้งแล้วลากทหารมาอัญเชิญเทพ' : '';
+        $('bpd').textContent = sb.k === 'altar' ? 'ปราบบอสหอไอเฟล 🐉 1 ตัว แล้วลากทหารมาอัญเชิญเทพ' : '';
         $('bpu').style.display = 'none'; $('bpGar').style.display = 'none'; $('bpUngar').style.display = 'none';
         $('bpg').style.display = (sb.k === 'altar' && sd0.godReady) ? 'inline-block' : 'none';
       }
@@ -3732,7 +4248,7 @@ function tap(cx, cy) {
   }
   if (ui.build) {
     const k = ui.build, B = DATA.buildings[k]; ui.build = null;
-    if (k === 'bridge' && sim.T.riverDist(x, y) >= 35) say('สะพานต้องวางบนแม่น้ำ', true);
+    if (k === 'bridge' && sim.T.riverDist(x, y) >= 62) say('สะพานต้องวางบนแม่น้ำ', true);
     else if (k !== 'bridge' && sim.T.isWater(x, y)) say('วางบนน้ำไม่ได้', true);
     else { issue({ type: 'build', side: 0, k, x, y }); say('กำลังวาง ' + B.name); }
     return;
