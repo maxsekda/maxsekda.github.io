@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Animal Kingdom v0.8.7</title>
+<title>Animal Kingdom v0.8.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
 :root{
   --bg:#e9eef2; --bar:#fff9f0; --ink:#1d261f; --line:#d5cbb8;
@@ -480,6 +482,164 @@ button.moveable{touch-action:none !important;}
   background:#0b1117; color:#fff; font-size:20px; text-align:center; padding:20px;
 }
 @media (orientation:portrait){#rot{display:flex;}}
+
+/* 2-IN-1 DUAL-DEVICE MODE (iPad Clean Host + Phone Smart RTS Controller) */
+body.host-clean #cmdDock,
+body.host-clean #barHandle,
+body.host-clean .moveable,
+body.host-clean #selInfo,
+body.host-clean #bp,
+body.host-clean #btnRebuildCastle,
+body.host-clean #homeCam{display:none !important;}
+
+#dualPill{
+  display:none; align-items:center; gap:5px;
+  background:linear-gradient(180deg, rgba(16,185,129,0.92), rgba(5,150,105,0.95));
+  color:#fff; border:1px solid rgba(167,243,208,0.65); border-bottom:2px solid rgba(0,0,0,0.35);
+  border-radius:99px; padding:4px 10px; font-size:11px; font-weight:700; white-space:nowrap;
+  box-shadow:0 3px 10px rgba(16,185,129,0.35); pointer-events:auto; cursor:pointer;
+}
+#dualModal{
+  z-index:45; background:rgba(8,13,22,0.92); backdrop-filter:blur(6px);
+}
+.dual-box{
+  width:min(500px, 92vw); max-height:90vh; overflow-y:auto;
+  background:linear-gradient(165deg, #172336, #0d1522);
+  border:1.5px solid rgba(253,224,71,0.65); border-radius:18px; padding:14px 16px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.7);
+}
+.dual-qr-row{display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; width:100%;}
+#qrBox{
+  width:168px; height:168px; background:#fff; border-radius:14px; padding:8px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,0.45); flex-shrink:0;
+}
+#qrBox svg, #qrBox img{width:100% !important; height:100% !important; display:block;}
+.dual-meta{flex:1 1 200px; text-align:left; font-size:12px; line-height:1.5; display:flex; flex-direction:column; gap:6px;}
+.code-badge{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  font-size:20px; font-weight:700; letter-spacing:3px; color:#fde047;
+  background:rgba(0,0,0,0.45); border:1px dashed rgba(253,224,71,0.55);
+  border-radius:10px; padding:5px 12px; user-select:text; -webkit-user-select:text;
+}
+.join-row{display:flex; gap:6px; width:100%; align-items:center; justify-content:center; margin-top:2px;}
+.join-inp{
+  width:130px; padding:7px 10px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.28);
+  background:rgba(0,0,0,0.4); color:#fde047; font-size:14px; font-weight:700;
+  text-transform:uppercase; text-align:center; letter-spacing:2px; font-family:inherit;
+  user-select:text; -webkit-user-select:text;
+}
+
+/* FULL-SCREEN PHONE SMART RTS CONTROLLER */
+#ctrlPad{
+  display:none; position:fixed; inset:0; z-index:38;
+  background:linear-gradient(180deg, #0b1320, #090e17); color:#fff;
+  flex-direction:column; overflow:hidden;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+#cTop{
+  height:36px; flex:0 0 36px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 8px; gap:6px; background:rgba(15,23,42,0.92); border-bottom:1px solid rgba(255,255,255,0.12);
+}
+#cRes{display:flex; align-items:center; gap:4px; overflow-x:auto; scrollbar-width:none; font-size:11px; font-weight:700;}
+#cRes::-webkit-scrollbar{display:none;}
+.c-chip{background:rgba(30,41,59,0.95); border:1px solid rgba(255,255,255,0.16); border-radius:7px; padding:2px 6px; white-space:nowrap;}
+#cTools{display:flex; align-items:center; gap:5px; flex-shrink:0;}
+.c-tbtn{
+  border:1px solid rgba(255,255,255,0.24); border-bottom:2px solid rgba(0,0,0,0.45);
+  background:linear-gradient(180deg, #334155, #1e293b); color:#fff;
+  border-radius:8px; height:28px; min-width:32px; padding:0 8px;
+  font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+.c-tbtn:active{transform:translateY(1px);}
+#cBody{flex:1 1 auto; min-height:0; display:flex; gap:8px; padding:6px 8px 8px 8px; position:relative;}
+#cPadWrap{
+  flex:1 1 auto; min-width:0; position:relative; border-radius:14px;
+  background:#111d16; border:1.5px solid rgba(253,224,71,0.35);
+  box-shadow:inset 0 0 24px rgba(0,0,0,0.65);
+  display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none;
+}
+#cPad{display:block; background:#233b22; border-radius:8px; touch-action:none; box-shadow:0 0 0 1px rgba(255,255,255,0.18);}
+#cBoxToggle{
+  position:absolute; left:8px; bottom:8px; z-index:4;
+  border:1.5px solid rgba(255,255,255,0.28); border-radius:10px;
+  background:rgba(15,23,42,0.86); color:#e2e8f0; padding:6px 10px;
+  font-size:11px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+#cBoxToggle.on{background:linear-gradient(180deg, #d97706, #92400e); border-color:#fde047; color:#fff;}
+#cToast{
+  position:absolute; top:7px; left:50%; transform:translateX(-50%); z-index:4;
+  background:rgba(15,23,42,0.86); color:#fde68a; border:1px solid rgba(253,224,71,0.35);
+  border-radius:99px; padding:3px 12px; font-size:11px; font-weight:700;
+  pointer-events:none; display:none; max-width:88%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#cCtxBar{
+  position:absolute; bottom:8px; left:50%; transform:translateX(-50%); z-index:5;
+  display:none; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;
+  background:rgba(15,23,42,0.95); border:1.5px solid rgba(253,224,71,0.6);
+  border-radius:13px; padding:6px 10px; max-width:92%; box-shadow:0 6px 20px rgba(0,0,0,0.6);
+}
+#cCtxBar button{
+  border:1px solid rgba(255,255,255,0.25); border-bottom:2px solid rgba(0,0,0,0.4);
+  border-radius:8px; background:#1f7a5c; color:#fff; padding:6px 10px;
+  font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+#cCtxBar button:disabled{opacity:0.42;}
+#cRight{
+  flex:0 0 144px; width:144px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;
+}
+.c-act-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.c-abtn{
+  border:2px solid rgba(255,255,255,0.28); border-bottom:4px solid rgba(0,0,0,0.48);
+  border-radius:13px; color:#fff; font-family:inherit; font-weight:700; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  padding:6px 4px; min-height:52px; font-size:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.c-abtn:active{transform:translateY(2px); border-bottom-width:2px;}
+.c-abtn .ico{font-size:19px; line-height:1.05;}
+#cBtnRally{background:radial-gradient(circle at 30% 25%, #fb923c, #c2410c);}
+#cBtnStance{background:radial-gradient(circle at 30% 25%, #64748b, #334155);}
+#cBtnStance.mode-def{background:radial-gradient(circle at 30% 25%, #14b8a6, #0f766e); border-color:#5eead4;}
+#cBtnStance.mode-atk{background:radial-gradient(circle at 30% 25%, #f87171, #b91c1c); border-color:#fde047;}
+#cBtnSkill{
+  grid-column:1 / -1; min-height:56px; border-color:#fde047;
+  background:radial-gradient(circle at 30% 25%, #fbbf24, #b45309);
+}
+#cBtnSkill.cd{background:linear-gradient(180deg, #475569, #1e293b); border-color:#94a3b8; opacity:0.85;}
+.c-cats{display:flex; flex-direction:column; gap:5px;}
+.c-cbtn{
+  border:1.5px solid rgba(255,255,255,0.24); border-bottom:3px solid rgba(0,0,0,0.45);
+  border-radius:11px; background:linear-gradient(180deg, #475569, #293548); color:#fff;
+  height:38px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.c-cbtn.on{border-color:#fde047; background:linear-gradient(180deg, #d97706, #92400e);}
+#cDrawer{
+  display:none; position:absolute; right:158px; bottom:8px; top:6px; z-index:8;
+  width:min(340px, calc(100vw - 172px));
+  background:rgba(12,19,32,0.96); border:1.5px solid rgba(253,224,71,0.55);
+  border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.75);
+  flex-direction:column; gap:6px;
+}
+#cDrawer.open{display:flex;}
+#cDrawerGrid{
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;
+  overflow-y:auto; flex:1 1 auto; align-content:start;
+}
+.c-item{
+  position:relative; border:1px solid rgba(255,255,255,0.22); border-bottom:3px solid rgba(0,0,0,0.45);
+  border-radius:10px; background:linear-gradient(180deg, #3b4a61, #232f42); color:#fff;
+  padding:7px 6px; font-size:11px; line-height:1.3; font-weight:700; font-family:inherit; cursor:pointer;
+  text-align:left;
+}
+.c-item.on{outline:2px solid #fde047; background:#475569;}
+.c-item.lack{opacity:0.42; filter:saturate(0.5);}
+.c-qbadge{
+  position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; border-radius:9px;
+  background:#ef4444; color:#fff; font-size:10px; line-height:18px; text-align:center;
+}
 /* MOBILE COMPACT HUD & START SCREEN */
 @media (max-width: 960px), (max-height: 520px){
   .ov{gap:7px; padding:8px 12px; justify-content:safe center;}
@@ -531,10 +691,12 @@ button.moveable{touch-action:none !important;}
     <span class="stat-box" id="sArmy">⚔️ 0/0</span>
   </div>
   <div id="topRight">
+    <span id="dualPill" title="สถานะควบคุม 2 in 1">🎮 2 in 1</span>
     <button class="icon-btn" id="homeCam" aria-label="กลับฐาน" title="กลับไปยังฐาน">🏠</button>
     <button class="icon-btn" id="fs" aria-label="ขยายหน้าจอ" title="ขยายหน้าจอ">⛶</button>
     <button class="icon-btn" id="cf" aria-label="ตั้งค่า" title="ตั้งค่า">⚙️</button>
     <div id="settingsMenu">
+      <button id="mDual" style="background:linear-gradient(90deg,rgba(217,119,6,0.45),rgba(147,51,234,0.45));border:1px solid rgba(253,224,71,0.45)">🎮 ควบคุม 2 in 1 (สแกนจอย)</button>
       <button id="mHelp">❔ วิธีการเล่นและข้อมูล</button>
       <button id="mMove">🛠️ โหมดย้ายปุ่ม</button>
       <button id="mSound">🔉 เสียง: เปิด</button>
@@ -651,6 +813,83 @@ button.moveable{touch-action:none !important;}
   </div>
 </div>
 
+<!-- 2-IN-1 QR SCANNER MODAL (PRE-GAME ONLY) -->
+<div class="ov" id="dualModal">
+  <div class="dual-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <div style="font-size:17px;font-weight:700;color:#fde047">🎮 โหมดควบคุม 2 in 1 (จอหลัก + จอยมือถือ)</div>
+      <button type="button" id="btnCloseDual" class="c-tbtn">✕ ปิด</button>
+    </div>
+    <div id="dualFileWarn" style="display:none;width:100%;padding:6px 10px;border-radius:10px;background:rgba(220,38,38,0.25);border:1px solid #f87171;font-size:11.5px;color:#fecaca;text-align:left">
+      ⚠️ คุณกำลังเปิดจากไฟล์ในเครื่อง (<code>file://</code>) มือถืออีกเครื่องจะสแกนเข้าไม่ได้ — กรุณาเปิดผ่านลิงก์เว็บ <b>maxsekda.github.io</b> เพื่อสแกนข้ามเครื่องครับ
+    </div>
+    <div class="dual-qr-row">
+      <div id="qrBox">กำลังสร้าง QR...</div>
+      <div class="dual-meta">
+        <div><b>1. ใช้กล้องมือถือสแกน QR นี้</b><br>หน้าจอนี้ (iPad) จะเป็น <b>จอแสดงผลเกมเต็มตา</b> และมือถือจะกลายเป็น <b>จอยทัชควบคุม</b></div>
+        <div>รหัสห้อง: <span class="code-badge" id="dualCodeTxt">------</span></div>
+        <div id="dualWaitTxt" style="color:#38bdf8;font-weight:700">⏳ กำลังรอมือถือสแกนเชื่อมต่อ...</div>
+      </div>
+    </div>
+    <div style="width:100%;border-top:1px solid rgba(255,255,255,0.14);padding-top:8px;font-size:11.5px;opacity:0.9">
+      หรือถ้าเครื่องนี้คือมือถือ พิมพ์รหัสห้องบนจอหลักเพื่อเป็นจอย:
+      <div class="join-row">
+        <input id="dualJoinInp" class="join-inp" maxlength="8" placeholder="รหัส 6 ตัว">
+        <button type="button" id="btnDualJoin" class="st-btn" style="min-height:34px;padding:6px 14px;font-size:13px">📱 เชื่อมเป็นจอย</button>
+        <button type="button" id="btnDualDisc" class="c-tbtn" style="display:none;background:#dc2626;height:34px">🔌 ตัดการเชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN SMART RTS CONTROLLER (ACTIVE ON PHONE ONCE MATCH STARTS) -->
+<div id="ctrlPad">
+  <div id="cTop">
+    <div id="cRes">
+      <span class="c-chip" id="cWood">🌲 0</span>
+      <span class="c-chip" id="cStone">⛰️ 0</span>
+      <span class="c-chip" id="cVaroon">💎 0</span>
+      <span class="c-chip" id="cAnimone">🌸 0</span>
+      <span class="c-chip" id="cFood">🍖 0</span>
+      <span class="c-chip" id="cPop">👷 0/0 · ⚔️ 0/0</span>
+      <span class="c-chip" id="cQuest">📜 0/5 · ⛩ 0/1</span>
+    </div>
+    <div id="cTools">
+      <button type="button" class="c-tbtn" id="cBtnHome" title="กลับฐาน">🏠 ฐาน</button>
+      <button type="button" class="c-tbtn" id="cBtnZOut" title="ซูมออก">➖</button>
+      <button type="button" class="c-tbtn" id="cBtnZIn" title="ซูมเข้า">➕</button>
+      <button type="button" class="c-tbtn" id="cBtnPause">⏸ พัก</button>
+    </div>
+  </div>
+  <div id="cBody">
+    <div id="cPadWrap">
+      <canvas id="cPad"></canvas>
+      <div id="cToast"></div>
+      <button type="button" id="cBoxToggle">🔲 ลากกรอบเลือก</button>
+      <div id="cCtxBar"></div>
+    </div>
+    <div id="cDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span id="cDrawerTitle" style="font-size:13px;font-weight:700;color:#fde047">คำสั่ง</span>
+        <button type="button" id="cDrawerClose" class="c-tbtn">✕ พับ</button>
+      </div>
+      <div id="cDrawerGrid"></div>
+    </div>
+    <div id="cRight">
+      <div class="c-act-grid">
+        <button type="button" class="c-abtn" id="cBtnRally"><span class="ico">📣</span><span>รวมพล</span></button>
+        <button type="button" class="c-abtn mode-def" id="cBtnStance"><span class="ico">🛡️</span><span>รับ</span></button>
+        <button type="button" class="c-abtn" id="cBtnSkill"><span class="ico">👑</span><span>สกิลราชา</span></button>
+      </div>
+      <div class="c-cats">
+        <button type="button" class="c-cbtn" data-ccat="build">🏗️ สร้างตึก</button>
+        <button type="button" class="c-cbtn" data-ccat="unit">🐾 ฝึกยูนิต</button>
+        <button type="button" class="c-cbtn" data-ccat="item">🎒 ไอเทม</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- IN-GAME MOVABLE ROV-STYLE CIRCULAR BUTTONS -->
 <button id="btnKingSkill" class="moveable" data-key="kingSkill" title="สกิลราชา"><span>👑</span><small>สกิล</small></button>
 <button id="btnStance" class="moveable" data-key="stance" title="สลับโหมดทัพ"><span>🏰</span><small>เฝ้า</small></button>
@@ -687,7 +926,7 @@ button.moveable{touch-action:none !important;}
 
 <script>
 window.AK_DATA = {
-  version: "0.8.7",
+  version: "0.8.8",
   world: { W: 3000, H: 1950, tick: 0.05, maxUnits: 100, cell: 40, nx: 75, ny: 49 },
   startResources: { f: 200, w: 150, s: 60, v: 0, a: 0 },
   tribes: {
@@ -3074,7 +3313,7 @@ var AKRules = (() => {
 const DATA = window.AK_DATA, Rules = window.AKRules;
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
 let S = null, sim = null, cam = { x: 0, y: 0 }, dpr = 1, ui = { sel: [] }, MS = 0;
-const V = { ft: [], msg: '', msgT: 0, al: null, war: null, blooms: null, nightA: 0, buffKey: '', flashT: 0, proj: [], ptc: [], shake: 0 };
+const V = { ft: [], msg: '', msgT: 0, al: null, war: null, blooms: null, nightA: 0, buffKey: '', flashT: 0, proj: [], ptc: [], shake: 0, rPtr: null };
 const SIDE_COLS = ['#4ade80', '#ef4444', '#a855f7', '#38bdf8'];
 const W = DATA.world.W, H = DATA.world.H, TICK = DATA.world.tick;
 const RI = { f: '🍖', w: '🌲', s: '⛰️', v: '💎', a: '🌸' }, NI = { w: '🌲', s: '⛰️', f: '🍓', a: '🌸' };
@@ -3143,6 +3382,11 @@ function toggleFullscreen() {
   } catch (e) {}
 }
 
+function syncDualBodyClass() {
+  const cleanHost = !!(GAME_ACTIVE && window.DUAL && window.DUAL.role === 'host' && window.DUAL.connected);
+  document.body.classList.toggle('host-clean', cleanHost);
+}
+
 // UI VISIBILITY (Before game vs In game)
 function setGameUI(active) {
   GAME_ACTIVE = active;
@@ -3153,6 +3397,7 @@ function setGameUI(active) {
   $('fs').style.display = (active && canFullscreen()) ? 'inline-flex' : 'none';
   $('mPause').style.display = active ? 'flex' : 'none';
   $('mSurrender').style.display = active ? 'flex' : 'none';
+  if ($('mDual')) $('mDual').style.display = active ? 'none' : 'flex';
   document.querySelectorAll('.moveable').forEach(el => {
     el.style.display = active ? 'inline-flex' : 'none';
     if (active) clampElToViewport(el);
@@ -3168,6 +3413,7 @@ function setGameUI(active) {
     $('msgBox').style.display = 'none';
     closeSubBar();
   }
+  syncDualBodyClass();
 }
 
 // SETTINGS MENU
@@ -3183,7 +3429,8 @@ const HELP_HTML = `
   <b>• ปุ่มกลมขวาล่าง (สไตล์ ROV):</b> 👑 สกิลราชา (คูลดาวน์ 45 วิ) • 🏰/🛡️/🔥 สลับโหมดทัพ (เฝ้าป้อม/ตั้งรับ/บุก) • 📣 รวมพลฉุกเฉิน<br>
   <b>• ระบบชนะทางยูนิต:</b> 🗡 ทหารดาบ ชนะ 🐎 ทหารม้า • 🐎 ทหารม้า ชนะ 🏹 นักธนู • 🏹 นักธนู ชนะ 🗡 ทหารดาบ (ดาเมจ ×1.5)<br>
   <b>• หอไอเฟลพฤกษา &amp; บอสกลางแมพ 🗼🌿:</b> ปราบบอส 🐉 รับสมบัติใหญ่ (🌸+4, 💎+60, 🍖+120) + สำเร็จเควสแดงเพื่ออัญเชิญร่างสถิตเทพที่แท่นบูชา ⛩ และปลดผนึกหอไอเฟลให้ยืนยึด 8 วิ (บอสเกิดใหม่ทุก 5 นาที)<br>
-  <b>• บอท 1–3 อาณาจักร:</b> เลือกได้ทั้งโหมด ⚔️ ตะลุมบอน (FFA ตีกันเองด้วย) และ 🤝 บอทรุมเรา • กด ⚙️ → 🛠️ เพื่อย้ายตำแหน่งปุ่มกลม
+  <b>• บอท 1–3 อาณาจักร:</b> เลือกได้ทั้งโหมด ⚔️ ตะลุมบอน (FFA ตีกันเองด้วย) และ 🤝 บอทรุมเรา • กด ⚙️ → 🛠️ เพื่อย้ายตำแหน่งปุ่มกลม<br>
+  <b>• โหมดควบคุม 2 in 1 🎮:</b> ก่อนเริ่มเกม กด ⚙️ → 🎮 ควบคุม 2 in 1 เพื่อเปิด QR ให้มือถือสแกนเป็นจอยทัชควบคุม และใช้ iPad เป็นจอแสดงผลเต็มตา!
 </div>`;
 $('mHelp').onclick = () => { $('settingsMenu').classList.remove('open'); openPause(true); };
 $('mSound').onclick = () => {
@@ -3424,23 +3671,32 @@ const TRIBE_THEMES = {
   bird:     'linear-gradient(155deg, #047857, #1e293b)',
   random:   'linear-gradient(155deg, #6d28d9, #1e1b4b)'
 };
+let CURRENT_START_STEP = 'stLoad', _applyingLobby = false;
 function showStartStep(id) {
+  CURRENT_START_STEP = id;
   ['stLoad', 'stMode', 'stTribe', 'stName'].forEach(s => { const el = $(s); if (el) el.style.display = (s === id) ? 'flex' : 'none'; });
+  if (id !== 'stLoad' && !_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
 }
-// Step 1: Smooth 1.6s Loading Screen (tap anywhere to skip)
+// Step 1: Smooth 1.6s Loading Screen (tap anywhere to skip; skipped automatically on ?ctrl= controller link)
 {
+  const isCtrlUrl = /[?&]ctrl=([A-Za-z0-9]{4,10})/.test(location.search);
   let loadPct = 0, loadDone = false;
   const finishLoad = () => { if (loadDone) return; loadDone = true; showStartStep('stMode'); };
-  $('stLoad').onclick = () => { SND.init(); finishLoad(); };
-  const msgs = ['กำลังเนรมิตผืนป่าและสายน้ำ...', 'กำลังปลุกบอสผู้พิทักษ์หอไอเฟล...', 'กำลังเรียกรวมพลเหล่าอาณาจักร...', 'พร้อมออกศึกแล้ว!'];
-  const lTimer = setInterval(() => {
-    if (loadDone) { clearInterval(lTimer); return; }
-    loadPct = Math.min(100, loadPct + 4);
-    if ($('loadFill')) $('loadFill').style.width = loadPct + '%';
-    const mi = Math.min(msgs.length - 1, (loadPct / 28) | 0);
-    if ($('loadStatus')) $('loadStatus').textContent = `${msgs[mi]} ${loadPct}%`;
-    if (loadPct >= 100) { clearInterval(lTimer); setTimeout(finishLoad, 200); }
-  }, 60);
+  if (isCtrlUrl) {
+    loadDone = true;
+    showStartStep('stMode');
+  } else {
+    $('stLoad').onclick = () => { SND.init(); finishLoad(); };
+    const msgs = ['กำลังเนรมิตผืนป่าและสายน้ำ...', 'กำลังปลุกบอสผู้พิทักษ์หอไอเฟล...', 'กำลังเรียกรวมพลเหล่าอาณาจักร...', 'พร้อมออกศึกแล้ว!'];
+    const lTimer = setInterval(() => {
+      if (loadDone) { clearInterval(lTimer); return; }
+      loadPct = Math.min(100, loadPct + 4);
+      if ($('loadFill')) $('loadFill').style.width = loadPct + '%';
+      const mi = Math.min(msgs.length - 1, (loadPct / 28) | 0);
+      if ($('loadStatus')) $('loadStatus').textContent = `${msgs[mi]} ${loadPct}%`;
+      if (loadPct >= 100) { clearInterval(lTimer); setTimeout(finishLoad, 200); }
+    }, 60);
+  }
 }
 function renderTribeDetail(tr) {
   const box = $('tribeDetail');
@@ -3512,33 +3768,43 @@ document.querySelectorAll('.tribe-card').forEach(btn => {
     document.querySelectorAll('.tribe-card').forEach(x => x.classList.toggle('selected', x.dataset.tr === tr));
     if (wasSame) { box.classList.remove('open'); detailOpenFor = ''; }
     else { renderTribeDetail(tr); detailOpenFor = tr; }
+    if (!_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
   };
 });
 document.querySelectorAll('.diff-btn[data-d]').forEach(btn => {
   btn.onclick = () => {
     DIFF = +btn.dataset.d;
     document.querySelectorAll('.diff-btn[data-d]').forEach(x => x.classList.toggle('selected', +x.dataset.d === DIFF));
+    if (!_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
   };
 });
 document.querySelectorAll('.bot-cnt').forEach(btn => {
   btn.onclick = () => {
     NUM_BOTS = +btn.dataset.bc;
     document.querySelectorAll('.bot-cnt').forEach(x => x.classList.toggle('selected', +x.dataset.bc === NUM_BOTS));
+    if (!_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
   };
 });
 document.querySelectorAll('.bot-md').forEach(btn => {
   btn.onclick = () => {
     BOT_MODE = btn.dataset.bm;
     document.querySelectorAll('.bot-md').forEach(x => x.classList.toggle('selected', x.dataset.bm === BOT_MODE));
+    if (!_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
   };
 });
-$('btnToName').onclick = () => {
+$('palaceName').addEventListener('input', () => {
+  if (!_applyingLobby && window.syncLobbyOut) window.syncLobbyOut();
+});
+function updateMatchSummaryUI() {
   const modeLbl = GAME_MODE === 'pvp' ? '🏆 PvP 1v1' : `⚔️ ตะลุมบอน (${BOT_MODE === 'coop' ? 'บอทรุม' : 'FFA'})`;
   const trLbl = SELECTED_TRIBE === 'random' ? '🎲 สุ่มเผ่า' : `${DATA.tribes[SELECTED_TRIBE].emoji} เผ่า${DATA.tribes[SELECTED_TRIBE].name}`;
   const dfLbl = ['ง่าย', 'กลาง', 'ยาก'][DIFF] || 'กลาง';
   const botLbl = GAME_MODE === 'pvp' ? 'ดวล 1v1' : `${NUM_BOTS} บอท`;
   $('matchSummary').textContent = `${modeLbl} • ${trLbl} • ${dfLbl} • ${botLbl}`;
   $('palaceName').placeholder = TRIBE_DEFAULTS[SELECTED_TRIBE] || 'ราชวังของฉัน';
+}
+$('btnToName').onclick = () => {
+  updateMatchSummaryUI();
   showStartStep('stName');
 };
 $('btnBackTribe').onclick = () => showStartStep('stTribe');
@@ -3554,7 +3820,15 @@ $('btnStartGame').onclick = () => {
   ACTIVE_TRIBE = resolveTribe(SELECTED_TRIBE);
   PALACE_NAME = ($('palaceName').value || '').trim() || TRIBE_DEFAULTS[ACTIVE_TRIBE] || 'ราชวังของฉัน';
   $('tribeDetail').classList.remove('open');
+  if (window.DUAL && window.DUAL.role === 'ctrl' && window.DUAL.connected) {
+    window.DUAL.send({ k: 'start', activeTribe: ACTIVE_TRIBE, palaceName: PALACE_NAME, gameMode: GAME_MODE, diff: DIFF, numBots: NUM_BOTS, botMode: BOT_MODE });
+    window.enterControllerPad();
+    return;
+  }
   initGame(ACTIVE_TRIBE);
+  if (window.DUAL && window.DUAL.role === 'host' && window.DUAL.connected) {
+    window.DUAL.send({ k: 'started', activeTribe: ACTIVE_TRIBE, palaceName: PALACE_NAME });
+  }
 };
 $('rsSame').onclick = () => {
   SND.init();
@@ -4115,6 +4389,16 @@ function draw() {
   g.restore();
 
   if (ui.box) { const r = cv.getBoundingClientRect(), [a, b, c, d] = ui.box; g.strokeStyle = '#ffe066'; g.lineWidth = 2; g.strokeRect((a - r.left) * dpr, (b - r.top) * dpr, (c - a) * dpr, (d - b) * dpr); }
+  if (V.rPtr && V.rPtr.t > 0) {
+    const r = cv.getBoundingClientRect(), px = (V.rPtr.x - r.left) * dpr, py = (V.rPtr.y - r.top) * dpr;
+    g.save();
+    g.strokeStyle = `rgba(56,189,248,${Math.min(1, V.rPtr.t * 2.2).toFixed(2)})`;
+    g.lineWidth = 2.5 * dpr;
+    g.beginPath(); g.arc(px, py, 16 * dpr, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(253,224,71,0.85)';
+    g.beginPath(); g.arc(px, py, 4 * dpr, 0, 7); g.fill();
+    g.restore();
+  }
 
   // UPDATE HUD
   const R = S.s[0].res, [uc, um] = sim.used(0), [cc, cm] = sim.cap(0), sd0 = S.s[0];
@@ -4348,22 +4632,27 @@ function zoomAt(cx, cy, f) {
   zm = Math.max(minZ, Math.min(2.5, zm * f));
   const w1 = wpt(cx, cy); cam.x += w0[0] - w1[0]; cam.y += w0[1] - w1[1]; clamp();
 }
-cv.addEventListener('pointerdown', e => {
+function cvDown(pid, cx, cy, forceBox, isRemote) {
   if (!S || EDIT_LAYOUT) return;
   clearLP();
-  const q = mm(), rc = cv.getBoundingClientRect(), px = (e.clientX - rc.left) * dpr, py = (e.clientY - rc.top) * dpr;
-  if (px >= q.mx && px <= q.mx + q.s && py >= q.my && py <= q.my + q.h) {
-    cam.x = (px - q.mx) / q.r - cv.width / Z() / 2; cam.y = (py - q.my) / q.r - cv.height / Z() / 2; clamp(); return;
+  if (isRemote) V.rPtr = { x: cx, y: cy, t: 0.5 };
+  if (!isRemote) {
+    const q = mm(), rc = cv.getBoundingClientRect(), px = (cx - rc.left) * dpr, py = (cy - rc.top) * dpr;
+    if (px >= q.mx && px <= q.mx + q.s && py >= q.my && py <= q.my + q.h) {
+      cam.x = (px - q.mx) / q.r - cv.width / Z() / 2; cam.y = (py - q.my) / q.r - cv.height / Z() / 2; clamp(); return;
+    }
   }
-  pts.set(e.pointerId, [e.clientX, e.clientY]);
-  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  pts.set(pid, [cx, cy]);
   if (pts.size === 2) { pd = null; ud = null; ui.box = null; const [a, b] = [...pts.values()]; pz = Math.hypot(a[0] - b[0], a[1] - b[1]); return; }
-  pd = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, m: 0, boxMode: false };
+  pd = { x: cx, y: cy, lx: cx, ly: cy, m: 0, boxMode: !!forceBox };
+  if (forceBox && !S.over && !ui.build && !ui.place) {
+    ui.box = [cx, cy, cx, cy];
+    return;
+  }
   if (!S.over && !ui.build && !ui.place) {
-    const [x, y] = wpt(e.clientX, e.clientY), u = hit(x, y);
+    const [x, y] = wpt(cx, cy), u = hit(x, y);
     if (u) ud = { ids: ui.sel.includes(u.id) ? ui.sel.slice() : [u.id], px: x, py: y };
     else {
-      // แตะพื้นค้าง 0.25 วิ แล้วลาก = ตีกรอบเลือกกลุ่มทหารทันที (ตัดปุ่ม 🖐️ ทิ้ง!)
       const snapPd = pd;
       lpTimer = setTimeout(() => {
         if (pd === snapPd && !pd.m) {
@@ -4375,29 +4664,31 @@ cv.addEventListener('pointerdown', e => {
       }, 250);
     }
   }
-});
-cv.addEventListener('pointermove', e => {
-  if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+}
+function cvMove(pid, cx, cy, isRemote) {
+  if (isRemote) V.rPtr = { x: cx, y: cy, t: 0.45 };
+  if (pts.has(pid)) pts.set(pid, [cx, cy]);
   if (pts.size === 2) { clearLP(); const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pz > 0) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pz); pz = d; return; }
-  if (ui.build) [ui.mx, ui.my] = wpt(e.clientX, e.clientY);
+  if (ui.build) [ui.mx, ui.my] = wpt(cx, cy);
   if (!pd) return;
-  if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 10) {
+  if (Math.hypot(cx - pd.x, cy - pd.y) > 10) {
     if (!pd.boxMode) clearLP();
     pd.m = 1;
   }
   if (pd.m || pd.boxMode) {
-    if (ud) [ud.px, ud.py] = wpt(e.clientX, e.clientY);
-    else if (pd.boxMode) ui.box = [pd.x, pd.y, e.clientX, e.clientY];
-    else { const z = Z(); cam.x -= (e.clientX - pd.lx) * dpr / z; cam.y -= (e.clientY - pd.ly) * dpr / z; clamp(); }
+    if (ud) [ud.px, ud.py] = wpt(cx, cy);
+    else if (pd.boxMode) ui.box = [pd.x, pd.y, cx, cy];
+    else { const z = Z(); cam.x -= (cx - pd.lx) * dpr / z; cam.y -= (cy - pd.ly) * dpr / z; clamp(); }
   }
-  pd.lx = e.clientX; pd.ly = e.clientY;
-});
-cv.addEventListener('pointerup', e => {
+  pd.lx = cx; pd.ly = cy;
+}
+function cvUp(pid, cx, cy, isRemote) {
   clearLP();
-  pts.delete(e.pointerId); if (pz) { if (!pts.size) pz = 0; pd = null; ud = null; return; }
+  if (isRemote) V.rPtr = { x: cx, y: cy, t: 0.35 };
+  pts.delete(pid); if (pz) { if (!pts.size) pz = 0; pd = null; ud = null; return; }
   if (!pd) return;
   if (ud && pd.m) {
-    const [x, y] = wpt(e.clientX, e.clientY), t = target(x, y);
+    const [x, y] = wpt(cx, cy), t = target(x, y);
     if (t && t.a) { issue({ type: 'attack', side: 0, ids: ud.ids, a: t.a }); say('สั่งโจมตี'); }
     else if (t && t.n != null) { issue({ type: 'gather', side: 0, ids: ud.ids, n: t.n }); say('สั่งไปเก็บทรัพยากร'); }
     else if (t && t.tw) issue({ type: 'garrison', side: 0, ids: ud.ids, b: t.tw });
@@ -4407,7 +4698,7 @@ cv.addEventListener('pointerup', e => {
     ui.sel = [];
   } else if (ud) {
     const tapped = sim.unit(ud.ids[0]);
-    const [tx, ty] = wpt(e.clientX, e.clientY);
+    const [tx, ty] = wpt(cx, cy);
     const now = Date.now();
     const isDbl = tapped && lastUnitTap.k === tapped.k && (now - lastUnitTap.t) < 380;
     const distTapU = tapped ? Math.hypot(tapped.x - tx, tapped.y - ty) : 1e9;
@@ -4432,10 +4723,14 @@ cv.addEventListener('pointerup', e => {
     const [a, b] = wpt(ui.box[0], ui.box[1]), [c, d] = wpt(ui.box[2], ui.box[3]);
     ui.sel = S.u.filter(u => u.side === 0 && canControlKing(u) && u.x >= Math.min(a, c) && u.x <= Math.max(a, c) && u.y >= Math.min(b, d) && u.y <= Math.max(b, d)).map(u => u.id);
   }
-  else if (!pd.m) tap(e.clientX, e.clientY);
+  else if (!pd.m) tap(cx, cy);
   pd = null; ud = null; ui.box = null;
-});
-cv.addEventListener('pointercancel', e => { clearLP(); pts.delete(e.pointerId); pz = 0; pd = null; ud = null; ui.box = null; });
+}
+function cvCancel(pid) { clearLP(); pts.delete(pid); pz = 0; pd = null; ud = null; ui.box = null; }
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} cvDown(e.pointerId, e.clientX, e.clientY, false, false); });
+cv.addEventListener('pointermove', e => cvMove(e.pointerId, e.clientX, e.clientY, false));
+cv.addEventListener('pointerup', e => cvUp(e.pointerId, e.clientX, e.clientY, false));
+cv.addEventListener('pointercancel', e => cvCancel(e.pointerId));
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
 
 function openPause(isHelp) {
@@ -4475,7 +4770,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && GAME_ACTIVE) openPause(false); });
 
-let last = 0, acc = 0;
+let last = 0, acc = 0, snapAcc = 0;
 function loop(t) {
   const fdt = Math.min(0.1, (t - last) / 1000); last = t;
   // หยุดเวลาเกมทั้งหมดไว้ก่อนจนกว่าผู้เล่นจะแตะเลือกจุดสร้างปราสาทเสร็จ (ui.place === 0)!
@@ -4483,15 +4778,765 @@ function loop(t) {
   V.msgT = Math.max(0, V.msgT - fdt);
   V.flashT = Math.max(0, V.flashT - fdt);
   V.shake = Math.max(0, V.shake - fdt * 28);
+  if (V.rPtr && V.rPtr.t > 0) V.rPtr.t = Math.max(0, V.rPtr.t - fdt);
   for (const f of V.ft) { f.t += fdt; f.y -= 16 * fdt; }
   V.ft = V.ft.filter(f => f.t < 0.9);
   for (const p of V.proj) p.t += fdt;
   V.proj = V.proj.filter(p => p.t < p.dur);
   for (const pt of V.ptc) { pt.t += fdt; pt.x += pt.vx * fdt; pt.y += pt.vy * fdt; pt.vy += 90 * fdt; }
   V.ptc = V.ptc.filter(pt => pt.t < pt.dur);
-  if (S) draw();
+  if (S) {
+    draw();
+    if (window.DUAL && window.DUAL.role === 'host' && window.DUAL.connected) {
+      snapAcc += fdt;
+      if (snapAcc >= 0.06) { snapAcc = 0; window.sendHostSnap(); }
+    }
+  }
+  if (window.DUAL && window.DUAL.role === 'ctrl' && window.CTRL_ACTIVE) window.drawCtrlRadar();
   requestAnimationFrame(loop);
 }
+
+// =========================================================================
+// 2-IN-1 DUAL-DEVICE SYSTEM (WebRTC PeerJS + BroadcastChannel + QR + Smart RTS Controller)
+// =========================================================================
+(function initDualSystem() {
+  const PEER_PREFIX = 'akdual-v88-';
+  const DUAL = window.DUAL = {
+    role: null, // 'host' | 'ctrl' | null
+    code: '',
+    peer: null,
+    conn: null,
+    bc: null,
+    connected: false,
+    lastRiverSeed: -1,
+    send(pkt) {
+      if (this.conn && this.conn.open) { try { this.conn.send(pkt); } catch (e) {} }
+      else if (this.bc) { try { this.bc.postMessage({ from: this.role, pkt }); } catch (e) {} }
+    }
+  };
+  window.CTRL_ACTIVE = false;
+  let ctrlSnap = null, ctrlRiver = [], ctrlCat = null, cBoxForce = false, cCtxKey = '';
+
+  function ensurePeerLib(cb) {
+    if (window.Peer) return cb(true);
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = () => cb(!!window.Peer);
+    s.onerror = () => cb(false);
+    document.head.appendChild(s);
+  }
+  function genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[(Math.random() * chars.length) | 0];
+    return out;
+  }
+  function renderQR(url) {
+    const box = $('qrBox');
+    if (!box) return;
+    if (window.qrcode) {
+      try {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+        return;
+      } catch (e) {}
+    }
+    const img = document.createElement('img');
+    img.alt = 'QR Code';
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(url);
+    box.innerHTML = '';
+    box.appendChild(img);
+  }
+  function updateDualPill() {
+    const pill = $('dualPill');
+    if (!pill) return;
+    if (DUAL.connected && DUAL.role === 'host') {
+      pill.style.display = 'inline-flex';
+      pill.textContent = `🎮 จอยเชื่อมต่อแล้ว (${DUAL.code})`;
+    } else if (DUAL.connected && DUAL.role === 'ctrl') {
+      pill.style.display = 'inline-flex';
+      pill.textContent = `📱 โหมดจอย (${DUAL.code})`;
+    } else {
+      pill.style.display = 'none';
+    }
+    if ($('btnDualDisc')) $('btnDualDisc').style.display = (DUAL.role !== null) ? 'inline-flex' : 'none';
+    syncDualBodyClass();
+  }
+  function teardownDual(notify) {
+    if (notify) DUAL.send({ k: 'bye' });
+    try { if (DUAL.conn) DUAL.conn.close(); } catch (e) {}
+    try { if (DUAL.peer) DUAL.peer.destroy(); } catch (e) {}
+    try { if (DUAL.bc) DUAL.bc.close(); } catch (e) {}
+    DUAL.role = null; DUAL.code = ''; DUAL.peer = null; DUAL.conn = null; DUAL.bc = null; DUAL.connected = false;
+    window.CTRL_ACTIVE = false;
+    if ($('ctrlPad')) $('ctrlPad').style.display = 'none';
+    updateDualPill();
+  }
+
+  function bindBC(code) {
+    try { if (DUAL.bc) DUAL.bc.close(); } catch (e) {}
+    if (typeof BroadcastChannel === 'undefined') return;
+    const bc = new BroadcastChannel('ak_dual_' + code);
+    DUAL.bc = bc;
+    bc.onmessage = ev => {
+      const d = ev.data;
+      if (!d || d.from === DUAL.role || !d.pkt) return;
+      if (d.pkt.k === 'bcHello' && DUAL.role === 'host') {
+        DUAL.connected = true;
+        onHostConnected();
+        DUAL.send({ k: 'bcAck' });
+        window.syncLobbyOut();
+        return;
+      }
+      if (d.pkt.k === 'bcAck' && DUAL.role === 'ctrl' && !DUAL.connected) {
+        DUAL.connected = true;
+        onCtrlConnected();
+        return;
+      }
+      onDualPacket(d.pkt);
+    };
+  }
+
+  function onHostConnected() {
+    DUAL.connected = true;
+    DUAL.lastRiverSeed = -1;
+    updateDualPill();
+    if ($('dualWaitTxt')) {
+      $('dualWaitTxt').style.color = '#4ade80';
+      $('dualWaitTxt').textContent = '✅ เชื่อมต่อจอยมือถือสำเร็จ! กดเลือกเมนูจากมือถือได้เลย';
+    }
+    setTimeout(() => { if ($('dualModal')) $('dualModal').style.display = 'none'; }, 550);
+    say('🎮 เชื่อมต่อจอยมือถือสำเร็จ!');
+    window.syncLobbyOut();
+  }
+  function onCtrlConnected() {
+    DUAL.connected = true;
+    updateDualPill();
+    if ($('dualModal')) $('dualModal').style.display = 'none';
+    say('📱 เชื่อมต่อกับจอหลักสำเร็จ! เลือกโหมดและเริ่มเกมจากมือถือได้เลย');
+  }
+  function onPeerLost() {
+    const wasGame = GAME_ACTIVE && DUAL.role === 'host';
+    DUAL.connected = false;
+    updateDualPill();
+    if (wasGame) say('⚠️ จอยมือถือหลุดการเชื่อมต่อ — เปิดปุ่มควบคุมบนจอนี้แทนแล้ว', true);
+    else if (DUAL.role === 'ctrl') {
+      window.CTRL_ACTIVE = false;
+      $('ctrlPad').style.display = 'none';
+      showStartStep('stMode');
+      say('⚠️ การเชื่อมต่อกับจอหลักหลุด', true);
+    }
+  }
+
+  function startHostSession() {
+    if (GAME_ACTIVE) { say('ต้องเชื่อมต่อโหมด 2 in 1 ก่อนเริ่มเกมเท่านั้น', true); return; }
+    if (DUAL.role === 'host' && DUAL.code) return;
+    teardownDual(false);
+    DUAL.role = 'host';
+    DUAL.code = genCode();
+    $('dualCodeTxt').textContent = DUAL.code;
+    $('dualWaitTxt').style.color = '#38bdf8';
+    $('dualWaitTxt').textContent = '⏳ กำลังเปิดห้องรอสแกน...';
+    if ($('dualFileWarn')) $('dualFileWarn').style.display = location.protocol === 'file:' ? 'block' : 'none';
+    const base = location.href.split('?')[0].split('#')[0];
+    const joinUrl = base + '?ctrl=' + DUAL.code;
+    setTimeout(() => renderQR(joinUrl), 60);
+    bindBC(DUAL.code);
+    updateDualPill();
+
+    ensurePeerLib(ok => {
+      if (!ok || DUAL.role !== 'host') {
+        if ($('dualWaitTxt')) $('dualWaitTxt').textContent = '⏳ รอเชื่อมต่อ (โหมดเครือข่ายภายใน)...';
+        return;
+      }
+      try {
+        const peer = new window.Peer(PEER_PREFIX + DUAL.code);
+        DUAL.peer = peer;
+        peer.on('open', () => {
+          if ($('dualWaitTxt') && !DUAL.connected) $('dualWaitTxt').textContent = '⏳ พร้อมสแกน! ใช้กล้องมือถือสแกน QR ได้เลย';
+        });
+        peer.on('connection', conn => {
+          DUAL.conn = conn;
+          conn.on('open', () => onHostConnected());
+          conn.on('data', pkt => onDualPacket(pkt));
+          conn.on('close', () => onPeerLost());
+          conn.on('error', () => onPeerLost());
+        });
+        peer.on('error', () => {
+          if ($('dualWaitTxt') && !DUAL.connected) $('dualWaitTxt').textContent = '⚠️ เช็กอินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง';
+        });
+      } catch (e) {}
+    });
+  }
+
+  function joinAsController(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4) { say('กรุณากรอกรหัสห้อง 6 ตัวให้ถูกต้อง', true); return; }
+    teardownDual(false);
+    DUAL.role = 'ctrl';
+    DUAL.code = code;
+    showStartStep('stMode');
+    say('📱 กำลังเชื่อมต่อจอยไปยังห้อง ' + code + '...');
+    bindBC(code);
+    if (DUAL.bc) DUAL.bc.postMessage({ from: 'ctrl', pkt: { k: 'bcHello' } });
+
+    ensurePeerLib(ok => {
+      if (!ok || DUAL.role !== 'ctrl' || DUAL.connected) return;
+      try {
+        const peer = new window.Peer();
+        DUAL.peer = peer;
+        peer.on('open', () => {
+          if (DUAL.connected) return;
+          const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+          DUAL.conn = conn;
+          conn.on('open', () => onCtrlConnected());
+          conn.on('data', pkt => onDualPacket(pkt));
+          conn.on('close', () => onPeerLost());
+          conn.on('error', () => onPeerLost());
+        });
+      } catch (e) {}
+    });
+  }
+
+  // Lobby Sync (Phone <-> iPad before match starts)
+  window.syncLobbyOut = function () {
+    if (!DUAL.connected || GAME_ACTIVE || window.CTRL_ACTIVE) return;
+    DUAL.send({
+      k: 'lobby',
+      step: CURRENT_START_STEP === 'stLoad' ? 'stMode' : CURRENT_START_STEP,
+      gameMode: GAME_MODE,
+      tribe: SELECTED_TRIBE,
+      detailOpen: $('tribeDetail').classList.contains('open'),
+      diff: DIFF,
+      numBots: NUM_BOTS,
+      botMode: BOT_MODE,
+      palaceName: $('palaceName').value
+    });
+  };
+  function applyLobbyIn(d) {
+    if (GAME_ACTIVE) return;
+    _applyingLobby = true;
+    try {
+      GAME_MODE = d.gameMode || 'brawl';
+      SELECTED_TRIBE = d.tribe || 'bear';
+      DIFF = typeof d.diff === 'number' ? d.diff : 1;
+      NUM_BOTS = d.numBots || (GAME_MODE === 'pvp' ? 1 : 2);
+      BOT_MODE = d.botMode || 'ffa';
+      if (GAME_MODE === 'pvp') {
+        $('tribeModeTitle').textContent = '🏆 โหมด PvP (ดวลเดี่ยว 1v1) • เลือกเผ่า';
+        $('botOptsRow').style.display = 'none';
+      } else {
+        $('tribeModeTitle').textContent = '⚔️ โหมดตะลุมบอน • เลือกเผ่า';
+        $('botOptsRow').style.display = 'flex';
+      }
+      document.querySelectorAll('.tribe-card').forEach(x => x.classList.toggle('selected', x.dataset.tr === SELECTED_TRIBE));
+      document.querySelectorAll('.diff-btn[data-d]').forEach(x => x.classList.toggle('selected', +x.dataset.d === DIFF));
+      document.querySelectorAll('.bot-cnt').forEach(x => x.classList.toggle('selected', +x.dataset.bc === NUM_BOTS));
+      document.querySelectorAll('.bot-md').forEach(x => x.classList.toggle('selected', x.dataset.bm === BOT_MODE));
+      if (d.detailOpen) { renderTribeDetail(SELECTED_TRIBE); detailOpenFor = SELECTED_TRIBE; }
+      else { $('tribeDetail').classList.remove('open'); detailOpenFor = ''; }
+      if (typeof d.palaceName === 'string' && document.activeElement !== $('palaceName')) $('palaceName').value = d.palaceName;
+      updateMatchSummaryUI();
+      if (d.step && d.step !== 'stLoad') showStartStep(d.step);
+    } finally {
+      _applyingLobby = false;
+    }
+  }
+
+  window.enterControllerPad = function () {
+    window.CTRL_ACTIVE = true;
+    ['stLoad', 'stMode', 'stTribe', 'stName', 'ov', 'pz', 'dualModal'].forEach(id => { if ($(id)) $(id).style.display = 'none'; });
+    $('top').style.display = 'none';
+    $('ctrlPad').style.display = 'flex';
+    sizeCtrlPad();
+  };
+  function exitControllerPadToLobby() {
+    window.CTRL_ACTIVE = false;
+    $('ctrlPad').style.display = 'none';
+    $('top').style.display = 'flex';
+    showStartStep('stMode');
+  }
+
+  // Host -> Phone Snapshot Streamer (~16 FPS)
+  window.sendHostSnap = function () {
+    if (!S || !DUAL.connected || DUAL.role !== 'host') return;
+    const z = Z(), vwW = cv.width / z, vhW = cv.height / z;
+    const sd0 = S.s[0], R = sd0.res, [uc, um] = sim.used(0), [cc, cm] = sim.cap(0);
+    const myK = sim.kingOf(0);
+    const qCounts = {};
+    for (const kd of ['civ', 'mil']) for (const x of S.q[0][kd]) qCounts[x.k] = (qCounts[x.k] || 0) + 1;
+    const rc = cv.getBoundingClientRect();
+    let normBox = null;
+    if (ui.box && rc.width > 0 && rc.height > 0) {
+      normBox = [
+        (ui.box[0] - rc.left) / rc.width, (ui.box[1] - rc.top) / rc.height,
+        (ui.box[2] - rc.left) / rc.width, (ui.box[3] - rc.top) / rc.height
+      ];
+    }
+    const mk0 = S.relocMark && S.relocMark[0] ? S.relocMark[0] : null;
+    let sbData = null;
+    if (ui.sb && S.b.includes(ui.sb)) {
+      const sb = ui.sb, B = DATA.buildings[sb.k];
+      if (sb.k === 'buff') {
+        const ups = Object.keys(DATA.globalUpgrades).map(uk => {
+          const U = DATA.globalUpgrades[uk], lv = sd0.up[uk], cost = sim.globalUpgradeCost(0, uk);
+          return { uk, emo: U.emoji, name: U.name, lv, max: U.max, costTxt: lv >= U.max ? 'MAX' : ct(cost), ok: lv < U.max && sim.afford(R, cost) };
+        });
+        sbData = { id: sb.id, k: 'buff', title: `${B.emoji} ${B.name}`, ups };
+      } else {
+        const baseUp = !!DATA.buildingUpgrades.base[sb.k];
+        const uCost = baseUp ? sim.buildingUpgradeCost(sb) : null;
+        const inc = sb.k === 'tower' ? S.u.filter(u => u.side === 0 && u.twp === sb.id).length : 0;
+        sbData = {
+          id: sb.id, k: sb.k,
+          title: `${B.emoji} ${sb.k === 'tc' ? S.palaceName : B.name}${baseUp ? ` Lv${sb.lv}/3` : ''}`,
+          baseUp, lv: sb.lv, upTxt: sb.lv >= 3 ? 'MAX' : '⬆ ' + ct(uCost), canUp: baseUp && sb.lv < 3 && sim.afford(R, uCost),
+          gar: sb.gar.length, inc, godReady: sb.k === 'altar' && sd0.godReady
+        };
+      }
+    }
+    const pad = 120, x0 = cam.x - pad, y0 = cam.y - pad, x1 = cam.x + vwW + pad, y1 = cam.y + vhW + pad;
+    const nodes = [];
+    for (const n of S.n) if (n.g > 0 && n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1) nodes.push([n.x | 0, n.y | 0, n.t]);
+    const blds = [];
+    for (const b of S.b) {
+      if (b.side !== 0 && !b.discoveredBy[0] && b.k !== 'bridge') continue;
+      blds.push([b.x | 0, b.y | 0, b.side, b.k, Math.round((b.hp / b.mh) * 100), b.done ? 1 : 0, b.id]);
+    }
+    const mons = [];
+    for (const m of S.m) mons.push([m.x | 0, m.y | 0, m.isBoss ? 1 : 0, m.k, Math.round((m.hp / m.mh) * 100)]);
+    const units = [];
+    for (const u of S.u) {
+      if (u.side !== 0 && !u.visibleTo[0]) continue;
+      units.push([u.x | 0, u.y | 0, u.side, u.k, Math.round((u.hp / u.mh) * 100), u.id, u.godT > 0 ? 1 : 0]);
+    }
+    const pkt = {
+      k: 'snap',
+      vw: Math.max(1, rc.width | 0), vh: Math.max(1, rc.height | 0),
+      cx: Math.round(cam.x), cy: Math.round(cam.y), ww: Math.round(vwW), wh: Math.round(vhW),
+      pz: PZ, over: S.over, ovTxt: S.over ? ($('ovt').innerText || '').split('\n')[0] : '',
+      msg: V.msgT > 0 ? V.msg : '',
+      res: { f: R.f | 0, w: R.w | 0, s: R.s | 0, v: R.v | 0, a: R.a | 0 },
+      uc, cc, um, cm, qY: sd0.qYellow, qR: sd0.qRed, redDone: sd0.redDone,
+      bless: sd0.blessingT > 0 ? `${sd0.blessing}:${Math.ceil(sd0.blessingT)}` : '',
+      tr: sd0.tribe, mode: sd0.mode,
+      skCd: ui.place > 0 ? -2 : !myK ? -1 : Math.ceil(myK.skillCd),
+      place: ui.place, sp: S.startPts && S.startPts[0] ? [S.startPts[0][0] | 0, S.startPts[0][1] | 0] : null,
+      build: ui.build || '', bmx: ui.mx | 0, bmy: ui.my | 0,
+      sel: ui.sel, box: normBox, q: qCounts,
+      reloc: mk0 ? { x: mk0.x | 0, y: mk0.y | 0, ph: mk0.phase, rl: +mk0.reachLeft.toFixed(1), st: +(mk0.stayT || 0).toFixed(1), kx: myK ? myK.x | 0 : 0, ky: myK ? myK.y | 0 : 0, kIn: !!(myK && Math.hypot(myK.x - mk0.x, myK.y - mk0.y) <= 75) } : null,
+      sb: sbData,
+      ef: S.eiffel ? [S.eiffel.x | 0, S.eiffel.y | 0, S.eiffel.owner, S.eiffel.sealed ? 1 : 0] : null,
+      n: nodes, b: blds, m: mons, u: units
+    };
+    if (DUAL.lastRiverSeed !== MS) {
+      DUAL.lastRiverSeed = MS;
+      pkt.rv = sim.T.RV.map(p => [p[0] | 0, p[1] | 0]);
+    }
+    DUAL.send(pkt);
+  };
+
+  // Packet Dispatcher
+  function onDualPacket(pkt) {
+    if (!pkt || !pkt.k) return;
+    if (pkt.k === 'bye') { teardownDual(false); say('ตัดการเชื่อมต่อโหมด 2 in 1 แล้ว'); return; }
+    if (pkt.k === 'lobby') { applyLobbyIn(pkt); return; }
+    if (pkt.k === 'start' && DUAL.role === 'host') {
+      GAME_MODE = pkt.gameMode || GAME_MODE;
+      DIFF = typeof pkt.diff === 'number' ? pkt.diff : DIFF;
+      NUM_BOTS = pkt.numBots || NUM_BOTS;
+      BOT_MODE = pkt.botMode || BOT_MODE;
+      ACTIVE_TRIBE = pkt.activeTribe || resolveTribe(SELECTED_TRIBE);
+      PALACE_NAME = pkt.palaceName || TRIBE_DEFAULTS[ACTIVE_TRIBE] || 'ราชวังของฉัน';
+      initGame(ACTIVE_TRIBE);
+      syncDualBodyClass();
+      window.sendHostSnap();
+      return;
+    }
+    if (pkt.k === 'started' && DUAL.role === 'ctrl') {
+      window.enterControllerPad();
+      return;
+    }
+    if (pkt.k === 'backToLobby' && DUAL.role === 'ctrl') {
+      exitControllerPadToLobby();
+      return;
+    }
+    if (pkt.k === 'snap' && DUAL.role === 'ctrl') {
+      if (!window.CTRL_ACTIVE) window.enterControllerPad();
+      if (pkt.rv) ctrlRiver = pkt.rv;
+      ctrlSnap = pkt;
+      updateCtrlHUD(pkt);
+      return;
+    }
+    if (pkt.k === 'ptr' && DUAL.role === 'host' && S) {
+      const rc = cv.getBoundingClientRect();
+      const cx = rc.left + Math.max(0, Math.min(1, pkt.nx)) * rc.width;
+      const cy = rc.top + Math.max(0, Math.min(1, pkt.ny)) * rc.height;
+      const pid = 900 + (pkt.pid || 1);
+      if (pkt.ev === 'down') cvDown(pid, cx, cy, !!pkt.box, true);
+      else if (pkt.ev === 'move') cvMove(pid, cx, cy, true);
+      else if (pkt.ev === 'up') cvUp(pid, cx, cy, true);
+      else if (pkt.ev === 'cancel') cvCancel(pid);
+      return;
+    }
+    if (pkt.k === 'act' && DUAL.role === 'host' && S) {
+      const a = pkt.a;
+      if (a === 'home') { center(); say('กลับไปยังฐานแล้ว'); }
+      else if (a === 'zoom') { const rc = cv.getBoundingClientRect(); zoomAt(rc.left + rc.width / 2, rc.top + rc.height / 2, pkt.f || 1); }
+      else if (a === 'pause') {
+        if (PZ) $('pzb').onclick();
+        else openPause(false);
+      }
+      else if (a === 'rally' && !S.over) issue({ type: 'rally', side: 0 });
+      else if (a === 'stance' && !S.over) {
+        const cur = S.s[0].mode, next = cur === 'idle' ? 'def' : cur === 'def' ? 'atk' : 'idle';
+        issue({ type: 'mode', side: 0, m: next });
+        say({ idle: '🏰 โหมดเฝ้าป้อม: ประจำการตามป้อม', def: '🛡️ โหมดตั้งรับ: ป้องกันฐาน', atk: '🔥 โหมดบุก: โจมตีศัตรู!' }[next]);
+      }
+      else if (a === 'skill' && !S.over) {
+        if (ui.place > 0) say('แตะในจอทัชเพื่อตั้งฐานก่อนใช้สกิลราชา');
+        else issue({ type: 'royalSkill', side: 0 });
+      }
+      else if (a === 'train' && !S.over) issue({ type: 'train', side: 0, k: pkt.unit });
+      else if (a === 'pickBuild' && !S.over) {
+        ui.build = ui.build === pkt.bld ? null : pkt.bld;
+        if (ui.build) {
+          ui.mx = cam.x + cv.width / Z() / 2; ui.my = cam.y + cv.height / Z() / 2;
+          say('แตะในจอทัชเพื่อวาง ' + DATA.buildings[ui.build].name);
+        }
+      }
+      else if (a === 'clearSel') $('selClr').onclick();
+      else if (a === 'relocBtn') $('btnRebuildCastle').onclick();
+      else if (a === 'bup' && ui.sb && !S.over) issue({ type: 'bup', side: 0, b: ui.sb });
+      else if (a === 'gar' && ui.sb && !S.over) issue({ type: 'autoGarrison', side: 0, b: ui.sb });
+      else if (a === 'ungar' && ui.sb && !S.over) issue({ type: 'ungarrison', side: 0, b: ui.sb });
+      else if (a === 'god' && ui.sb && !S.over) issue({ type: 'summonGod', side: 0, b: ui.sb });
+      else if (a === 'upg' && !S.over) issue({ type: 'upg', side: 0, k: pkt.uk });
+      else if (a === 'closeBp') ui.sb = null;
+      else if (a === 'rsSame') $('rsSame').onclick();
+      else if (a === 'rsHome') { $('rs').onclick(); DUAL.send({ k: 'backToLobby' }); }
+      window.sendHostSnap();
+    }
+  }
+
+  // Phone Controller UI & 1:1 Tactical RadarPad
+  const cPad = $('cPad'), cg = cPad.getContext('2d');
+  function sizeCtrlPad() {
+    if (!window.CTRL_ACTIVE) return;
+    const wrap = $('cPadWrap');
+    const ww = Math.max(120, wrap.clientWidth - 8), wh = Math.max(90, wrap.clientHeight - 8);
+    const aspect = (ctrlSnap && ctrlSnap.vw && ctrlSnap.vh) ? (ctrlSnap.vw / ctrlSnap.vh) : (16 / 10);
+    let cw = ww, ch = Math.round(ww / aspect);
+    if (ch > wh) { ch = wh; cw = Math.round(wh * aspect); }
+    const cdpr = window.devicePixelRatio || 1;
+    cPad.style.width = cw + 'px'; cPad.style.height = ch + 'px';
+    if (cPad.width !== Math.round(cw * cdpr) || cPad.height !== Math.round(ch * cdpr)) {
+      cPad.width = Math.round(cw * cdpr); cPad.height = Math.round(ch * cdpr);
+    }
+  }
+  addEventListener('resize', sizeCtrlPad);
+
+  function renderCtrlDrawer() {
+    const grid = $('cDrawerGrid');
+    if (!ctrlCat || !ctrlSnap) { $('cDrawer').classList.remove('open'); return; }
+    $('cDrawer').classList.add('open');
+    $('cDrawerTitle').textContent = { build: '🏗️ สร้างสิ่งก่อสร้าง', unit: '🐾 ฝึกยูนิต', item: '🎒 อุปกรณ์/ไอเทม' }[ctrlCat];
+    grid.innerHTML = '';
+    const R = ctrlSnap.res;
+    for (const [type, k, emo, name, hint] of CATS[ctrlCat]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const cost = type === 't' ? DATA.units[k].cost : DATA.buildings[k].cost;
+      let canAff = true;
+      for (const rk of Object.keys(cost)) if ((cost[rk] || 0) > (R[rk] || 0)) canAff = false;
+      if (type === 't') {
+        const U = DATA.units[k];
+        const hasCap = U.civ ? (ctrlSnap.uc + 1 <= ctrlSnap.cc) : (ctrlSnap.um + U.slot <= ctrlSnap.cm);
+        if (!hasCap) canAff = false;
+      }
+      btn.className = 'c-item' + (!canAff ? ' lack' : '') + (type === 'b' && ctrlSnap.build === k ? ' on' : '');
+      const qn = type === 't' ? (ctrlSnap.q[k] || 0) : 0;
+      btn.innerHTML = `${emo} ${name}${hint ? ` <span style="font-size:9px;color:#fde68a">(${hint})</span>` : ''}<br><span style="font-size:10px;opacity:0.9">${ct(cost)}</span>${qn > 0 ? `<span class="c-qbadge">${qn}</span>` : ''}`;
+      btn.onclick = () => {
+        if (type === 't') DUAL.send({ k: 'act', a: 'train', unit: k });
+        else {
+          DUAL.send({ k: 'act', a: 'pickBuild', bld: k });
+          ctrlCat = null;
+          document.querySelectorAll('.c-cbtn').forEach(x => x.classList.remove('on'));
+          $('cDrawer').classList.remove('open');
+        }
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function updateCtrlHUD(sn) {
+    sizeCtrlPad();
+    const R = sn.res;
+    $('cWood').textContent = '🌲 ' + R.w;
+    $('cStone').textContent = '⛰️ ' + R.s;
+    $('cVaroon').textContent = '💎 ' + R.v;
+    $('cAnimone').textContent = '🌸 ' + R.a;
+    $('cFood').textContent = '🍖 ' + R.f;
+    $('cPop').textContent = `👷 ${sn.uc}/${sn.cc} · ⚔️ ${sn.um}/${sn.cm}`;
+    $('cQuest').textContent = (sn.bless ? `✨${sn.bless}s` : `📜 ${sn.qY}/5`) + ` · ⛩ ${sn.qR}/1${sn.redDone ? '✅' : ''}`;
+    $('cBtnPause').textContent = sn.pz ? '▶️ เล่นต่อ' : '⏸ พัก';
+    $('cBtnPause').style.background = sn.pz ? '#ea580c' : '';
+
+    const st = $('cBtnStance');
+    st.className = 'c-abtn' + (sn.mode === 'def' ? ' mode-def' : sn.mode === 'atk' ? ' mode-atk' : '');
+    st.innerHTML = sn.mode === 'atk' ? '<span class="ico">🔥</span><span>บุก</span>' : sn.mode === 'def' ? '<span class="ico">🛡️</span><span>รับ</span>' : '<span class="ico">🏰</span><span>เฝ้า</span>';
+
+    const sk = $('cBtnSkill'), rSk = DATA.royalSkills[sn.tr] || DATA.royalSkills.bear;
+    if (sn.skCd === -2) { sk.className = 'c-abtn cd'; sk.innerHTML = '<span class="ico">👑</span><span>ตั้งฐานก่อน</span>'; }
+    else if (sn.skCd === -1) { sk.className = 'c-abtn cd'; sk.innerHTML = '<span class="ico">❌</span><span>ราชาสิ้น</span>'; }
+    else if (sn.skCd > 0) { sk.className = 'c-abtn cd'; sk.innerHTML = `<span class="ico">${sn.skCd}s</span><span>รอสกิล</span>`; }
+    else { sk.className = 'c-abtn'; sk.innerHTML = `<span class="ico">${rSk.icon}</span><span>${rSk.name}</span>`; }
+
+    if (sn.msg) { $('cToast').textContent = sn.msg; $('cToast').style.display = 'block'; }
+    else $('cToast').style.display = 'none';
+
+    if (ctrlCat) renderCtrlDrawer();
+
+    // Contextual bottom bar inside RadarPad (only shows what matters right now -> zero clutter!)
+    const bar = $('cCtxBar');
+    let nextKey = '';
+    if (sn.over) nextKey = 'over:' + sn.ovTxt;
+    else if (sn.reloc) nextKey = `reloc:${sn.reloc.ph}:${Math.ceil(sn.reloc.rl)}:${sn.reloc.st}:${sn.reloc.kIn}`;
+    else if (sn.place > 0) nextKey = 'place';
+    else if (sn.build) nextKey = 'bld:' + sn.build;
+    else if (sn.sel && sn.sel.length) nextKey = 'sel:' + sn.sel.length;
+    else if (sn.sb) nextKey = 'sb:' + JSON.stringify(sn.sb);
+
+    if (nextKey !== cCtxKey) {
+      cCtxKey = nextKey;
+      bar.innerHTML = '';
+      if (!nextKey) {
+        bar.style.display = 'none';
+      } else {
+        bar.style.display = 'flex';
+        const addBtn = (txt, bg, dis, fn) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = txt;
+          if (bg) b.style.background = bg;
+          b.disabled = !!dis;
+          b.onclick = fn;
+          bar.appendChild(b);
+        };
+        const addSpan = txt => {
+          const s = document.createElement('span');
+          s.style.fontSize = '11.5px'; s.style.fontWeight = '700'; s.textContent = txt;
+          bar.appendChild(s);
+        };
+        if (sn.over) {
+          addSpan(sn.ovTxt || 'จบเกม');
+          addBtn('🔄 เล่นซ้ำแมพเดิม', '#1f7a5c', false, () => DUAL.send({ k: 'act', a: 'rsSame' }));
+          addBtn('🏠 หน้าเลือกโหมด', '#ea580c', false, () => DUAL.send({ k: 'act', a: 'rsHome' }));
+        } else if (sn.reloc) {
+          const rl = sn.reloc;
+          const txt = rl.ph === 'reach' ? `🏃 วิ่งเข้าวงหนีตาย! (${Math.ceil(rl.rl)} วิ)`
+            : rl.ph === 'stay' ? (rl.kIn ? `⏳ ตั้งหลักในวง (${rl.st}/10 วิ)` : `🏃 กลับเข้าวง! (${rl.st}/10 วิ)`)
+            : '🏛 สร้างปราสาทใหม่!';
+          const bg = rl.ph === 'ready' ? '#16a34a' : (rl.ph === 'stay' && rl.kIn ? '#0284c7' : '#ea580c');
+          addBtn(txt, bg, false, () => DUAL.send({ k: 'act', a: 'relocBtn' }));
+        } else if (sn.place > 0) {
+          addSpan(sn.tr === 'capybara' ? '📍 แตะริมน้ำในกรอบทัชเพื่อตั้งราชวัง' : '📍 แตะในกรอบทัชเพื่อตั้งราชวัง');
+        } else if (sn.build) {
+          addSpan(`🏗️ แตะในกรอบทัชเพื่อวาง ${DATA.buildings[sn.build].name}`);
+          addBtn('✕ ยกเลิก', '#dc2626', false, () => DUAL.send({ k: 'act', a: 'clearSel' }));
+        } else if (sn.sel && sn.sel.length) {
+          addSpan(`เลือก ${sn.sel.length} ตัว • แตะเป้าในกรอบทัชเพื่อสั่ง`);
+          addBtn('✕ ยกเลิก', '#dc2626', false, () => DUAL.send({ k: 'act', a: 'clearSel' }));
+        } else if (sn.sb) {
+          addSpan(sn.sb.title);
+          if (sn.sb.k === 'buff' && sn.sb.ups) {
+            sn.sb.ups.forEach(u => addBtn(`${u.emo}${u.name}(${u.lv}) ${u.costTxt}`, '#1f7a5c', !u.ok, () => DUAL.send({ k: 'act', a: 'upg', uk: u.uk })));
+          } else {
+            if (sn.sb.baseUp) addBtn(sn.sb.upTxt, '#1f7a5c', !sn.sb.canUp, () => DUAL.send({ k: 'act', a: 'bup' }));
+            if (sn.sb.k === 'tower') {
+              addBtn(`🏹 ขึ้นหอ (${sn.sb.gar}/3)`, '#0284c7', (sn.sb.gar + sn.sb.inc) >= 3, () => DUAL.send({ k: 'act', a: 'gar' }));
+              if (sn.sb.gar > 0 || sn.sb.inc > 0) addBtn('⏬ ลงหอ', '#d97706', false, () => DUAL.send({ k: 'act', a: 'ungar' }));
+            }
+            if (sn.sb.k === 'altar' && sn.sb.godReady) addBtn('⛩ อัญเชิญเทพ', '#dc2626', false, () => DUAL.send({ k: 'act', a: 'god' }));
+          }
+          addBtn('✕', '#475569', false, () => DUAL.send({ k: 'act', a: 'closeBp' }));
+        }
+      }
+    }
+  }
+
+  window.drawCtrlRadar = function () {
+    const cw = cPad.width, ch = cPad.height;
+    if (!cw || !ch) return;
+    cg.clearRect(0, 0, cw, ch);
+    cg.fillStyle = '#3b5c34';
+    cg.fillRect(0, 0, cw, ch);
+    if (!ctrlSnap) {
+      cg.fillStyle = '#fde68a'; cg.font = 'bold 14px sans-serif'; cg.textAlign = 'center'; cg.textBaseline = 'middle';
+      cg.fillText('📡 กำลังซิงก์ภาพสนามรบจากจอหลัก...', cw / 2, ch / 2);
+      return;
+    }
+    const sn = ctrlSnap, sx = cw / Math.max(1, sn.ww), sy = ch / Math.max(1, sn.wh);
+    const X = wx => (wx - sn.cx) * sx, Y = wy => (wy - sn.cy) * sy;
+
+    // Grid & Map bounds
+    cg.strokeStyle = 'rgba(255,255,255,0.06)'; cg.lineWidth = 1;
+    cg.strokeRect(X(0), Y(0), W * sx, H * sy);
+
+    // River
+    if (ctrlRiver.length) {
+      cg.save(); cg.lineCap = 'round'; cg.lineJoin = 'round';
+      cg.strokeStyle = '#3b82f6'; cg.lineWidth = Math.max(6, 108 * sx);
+      cg.beginPath(); ctrlRiver.forEach((p, i) => i ? cg.lineTo(X(p[0]), Y(p[1])) : cg.moveTo(X(p[0]), Y(p[1]))); cg.stroke();
+      cg.restore();
+    }
+    // Resource Nodes
+    const nCol = { w: '#16a34a', s: '#cbd5e1', f: '#ef4444', a: '#f472b6' };
+    for (const [nx, ny, nt] of sn.n) {
+      cg.fillStyle = nCol[nt] || '#22c55e';
+      cg.beginPath(); cg.arc(X(nx), Y(ny), Math.max(3, 12 * sx), 0, 7); cg.fill();
+    }
+    // Eiffel Tower
+    if (sn.ef) {
+      cg.strokeStyle = sn.ef[2] >= 0 ? SIDE_COLS[sn.ef[2] % SIDE_COLS.length] : '#fde047';
+      cg.lineWidth = 2;
+      cg.beginPath(); cg.arc(X(sn.ef[0]), Y(sn.ef[1]), Math.max(8, 115 * sx), 0, 7); cg.stroke();
+      cg.font = `${Math.max(14, Math.round(34 * sx))}px sans-serif`; cg.textAlign = 'center'; cg.textBaseline = 'middle';
+      cg.fillText('🗼', X(sn.ef[0]), Y(sn.ef[1]));
+    }
+    // Buildings
+    cg.textAlign = 'center'; cg.textBaseline = 'middle';
+    for (const [bx, by, bSide, bk, bhp] of sn.b) {
+      const px = X(bx), py = Y(by);
+      if (bk === 'bridge') {
+        cg.fillStyle = '#b45309'; cg.fillRect(px - 36 * sx, py - 18 * sy, 72 * sx, 36 * sy);
+      }
+      cg.strokeStyle = SIDE_COLS[bSide % SIDE_COLS.length]; cg.lineWidth = 2;
+      const bSz = Math.max(10, (DATA.buildings[bk]?.sz || 30) * sx);
+      cg.beginPath(); cg.arc(px, py, bSz, 0, 7); cg.stroke();
+      cg.font = `${Math.max(12, Math.round(bSz * 1.25))}px sans-serif`;
+      cg.fillText(DATA.buildings[bk]?.emoji || '🏛', px, py);
+      if (bhp < 100) {
+        cg.fillStyle = 'rgba(0,0,0,0.6)'; cg.fillRect(px - 14, py + bSz + 2, 28, 4);
+        cg.fillStyle = SIDE_COLS[bSide % SIDE_COLS.length]; cg.fillRect(px - 14, py + bSz + 2, 28 * (bhp / 100), 4);
+      }
+    }
+    // Monsters
+    for (const [mx, my, isB] of sn.m) {
+      cg.font = `${Math.max(12, Math.round((isB ? 38 : 24) * sx))}px sans-serif`;
+      cg.fillText(isB ? '🐉' : '🐗', X(mx), Y(my));
+    }
+    // Units
+    const selSet = new Set(sn.sel || []);
+    const uIco = { king: '👑', worker: '👷', scout: '🦅', sword: '⚔️', archer: '🏹', cav: '🐎', mage: '🪄' };
+    for (const [ux, uy, uSide, uk, , uid, isGod] of sn.u) {
+      const px = X(ux), py = Y(uy), r = Math.max(6, (isGod ? 22 : 15) * sx);
+      cg.fillStyle = uSide === 0 ? (isGod ? '#facc15' : 'rgba(22,163,74,0.85)') : 'rgba(220,38,38,0.9)';
+      cg.beginPath(); cg.arc(px, py, r, 0, 7); cg.fill();
+      if (selSet.has(uid)) {
+        cg.strokeStyle = '#fde047'; cg.lineWidth = 2.5;
+        cg.beginPath(); cg.arc(px, py, r + 3, 0, 7); cg.stroke();
+      }
+      cg.font = `${Math.max(10, Math.round(r * 1.35))}px sans-serif`;
+      cg.fillText(uIco[uk] || '⚔️', px, py);
+    }
+    // Initial Spawn Circle / Solo King Circle / Building Ghost / Box Selection
+    if (sn.place > 0 && sn.sp) {
+      cg.strokeStyle = '#4ade80'; cg.lineWidth = 3; cg.setLineDash([8, 5]);
+      cg.beginPath(); cg.arc(X(sn.sp[0]), Y(sn.sp[1]), 140 * sx, 0, 7); cg.stroke(); cg.setLineDash([]);
+    }
+    if (sn.reloc) {
+      cg.strokeStyle = '#fde047'; cg.lineWidth = 2.5; cg.setLineDash([6, 4]);
+      cg.beginPath(); cg.moveTo(X(sn.reloc.kx), Y(sn.reloc.ky)); cg.lineTo(X(sn.reloc.x), Y(sn.reloc.y)); cg.stroke();
+      cg.beginPath(); cg.arc(X(sn.reloc.x), Y(sn.reloc.y), 75 * sx, 0, 7); cg.stroke(); cg.setLineDash([]);
+    }
+    if (sn.build) {
+      cg.globalAlpha = 0.65;
+      cg.font = `${Math.max(16, Math.round(42 * sx))}px sans-serif`;
+      cg.fillText(DATA.buildings[sn.build]?.emoji || '🏗️', X(sn.bmx), Y(sn.bmy));
+      cg.globalAlpha = 1;
+    }
+    if (sn.box) {
+      const [bx0, by0, bx1, by1] = sn.box;
+      cg.strokeStyle = '#fde047'; cg.lineWidth = 2;
+      cg.strokeRect(bx0 * cw, by0 * ch, (bx1 - bx0) * cw, (by1 - by0) * ch);
+    }
+  };
+
+  // RadarPad 1:1 Pointer Forwarding
+  let lastMoveSent = 0;
+  function sendPadPtr(evName, e) {
+    if (!DUAL.connected) return;
+    if (evName === 'move') {
+      const now = performance.now();
+      if (now - lastMoveSent < 16) return;
+      lastMoveSent = now;
+    }
+    const rc = cPad.getBoundingClientRect();
+    if (!rc.width || !rc.height) return;
+    const nx = (e.clientX - rc.left) / rc.width;
+    const ny = (e.clientY - rc.top) / rc.height;
+    DUAL.send({ k: 'ptr', ev: evName, pid: e.pointerId & 63, nx, ny, box: cBoxForce });
+    if (evName === 'up' && cBoxForce) {
+      cBoxForce = false;
+      $('cBoxToggle').classList.remove('on');
+    }
+  }
+  cPad.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { cPad.setPointerCapture(e.pointerId); } catch (err) {}
+    sendPadPtr('down', e);
+  });
+  cPad.addEventListener('pointermove', e => { e.preventDefault(); sendPadPtr('move', e); });
+  cPad.addEventListener('pointerup', e => { e.preventDefault(); sendPadPtr('up', e); });
+  cPad.addEventListener('pointercancel', e => { e.preventDefault(); sendPadPtr('cancel', e); });
+
+  // Phone Controller Buttons
+  $('cBoxToggle').onclick = () => {
+    cBoxForce = !cBoxForce;
+    $('cBoxToggle').classList.toggle('on', cBoxForce);
+  };
+  $('cBtnHome').onclick = () => DUAL.send({ k: 'act', a: 'home' });
+  $('cBtnZOut').onclick = () => DUAL.send({ k: 'act', a: 'zoom', f: 0.84 });
+  $('cBtnZIn').onclick  = () => DUAL.send({ k: 'act', a: 'zoom', f: 1.18 });
+  $('cBtnPause').onclick= () => DUAL.send({ k: 'act', a: 'pause' });
+  $('cBtnRally').onclick= () => DUAL.send({ k: 'act', a: 'rally' });
+  $('cBtnStance').onclick= () => DUAL.send({ k: 'act', a: 'stance' });
+  $('cBtnSkill').onclick = () => DUAL.send({ k: 'act', a: 'skill' });
+  document.querySelectorAll('.c-cbtn').forEach(btn => {
+    btn.onclick = () => {
+      const cat = btn.dataset.ccat;
+      ctrlCat = ctrlCat === cat ? null : cat;
+      document.querySelectorAll('.c-cbtn').forEach(x => x.classList.toggle('on', x.dataset.ccat === ctrlCat));
+      renderCtrlDrawer();
+    };
+  });
+  $('cDrawerClose').onclick = () => {
+    ctrlCat = null;
+    document.querySelectorAll('.c-cbtn').forEach(x => x.classList.remove('on'));
+    $('cDrawer').classList.remove('open');
+  };
+
+  // Modal & Settings Wiring
+  $('mDual').onclick = () => {
+    $('settingsMenu').classList.remove('open');
+    if (GAME_ACTIVE) { say('ต้องสแกนเชื่อมต่อก่อนเริ่มเกมเท่านั้น', true); return; }
+    $('dualModal').style.display = 'flex';
+    if (!DUAL.role) startHostSession();
+  };
+  $('dualPill').onclick = () => { if (!GAME_ACTIVE) $('dualModal').style.display = 'flex'; };
+  $('btnCloseDual').onclick = () => { $('dualModal').style.display = 'none'; };
+  $('btnDualJoin').onclick = () => joinAsController($('dualJoinInp').value);
+  $('btnDualDisc').onclick = () => { teardownDual(true); $('dualModal').style.display = 'none'; say('ปิดโหมด 2 in 1 แล้ว'); };
+
+  // Auto-join if opened via scanned QR Code (?ctrl=XXXXXX)
+  const urlMatch = location.search.match(/[?&]ctrl=([A-Za-z0-9]{4,10})/);
+  if (urlMatch) {
+    setTimeout(() => joinAsController(urlMatch[1]), 120);
+  }
+})();
 
 // Safari / iOS double-tap zoom & page pinch-zoom guards
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
