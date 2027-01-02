@@ -37,12 +37,12 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch
 #top{
   position:fixed; top:0; left:0; right:0; z-index:25;
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 6px calc(10px + env(safe-area-inset-left,0px));
+  padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px 10px;
   pointer-events:none;
 }
 #topLeft{
-  display:none; align-items:center; gap:5px; flex-wrap:nowrap; overflow-x:auto;
-  max-width:calc(100vw - 140px); pointer-events:auto;
+  display:none; align-items:center; justify-content:flex-start; gap:5px; flex-wrap:nowrap; overflow-x:auto;
+  margin-right:auto; max-width:calc(100vw - 148px); pointer-events:auto;
   scrollbar-width:none;
 }
 #topLeft::-webkit-scrollbar{display:none}
@@ -214,6 +214,8 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
   box-shadow:0 4px 12px rgba(234,88,12,0.45), inset 0 2px 3px rgba(255,255,255,0.35);
 }
 .moveable:active{transform:scale(0.94);}
+body.editing .moveable{touch-action:none !important; transition:none !important;}
+body.editing .moveable:active{transform:none !important;}
 
 /* BOTTOM 3-CATEGORY BAR + SUB-PANEL */
 #cmdDock{
@@ -235,6 +237,7 @@ body.editing .moveable{outline:2px dashed #fde047 !important; cursor:move !impor
 #subBar::-webkit-scrollbar{display:none}
 #subBar.open{display:flex;}
 button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{touch-action:manipulation;}
+button.moveable{touch-action:none !important;}
 #subBar button{
   flex:0 0 auto; min-width:74px; min-height:48px;
   border:1px solid rgba(255,255,255,0.22); border-bottom:3px solid rgba(0,0,0,0.45); border-radius:11px;
@@ -381,12 +384,17 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 .step-head{
   display:flex; align-items:center; justify-content:center; gap:10px; width:min(620px, 94vw); position:relative;
 }
-.back-btn{
-  position:absolute; left:0; border:1px solid rgba(255,255,255,0.25); border-bottom:3px solid rgba(0,0,0,0.45);
-  border-radius:10px; background:rgba(30,41,59,0.88); color:#fff;
-  padding:6px 12px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer;
+.ov > .back-btn{
+  position:fixed; left:16px; top:calc(12px + env(safe-area-inset-top,0px)); z-index:26;
+  border:1px solid rgba(255,255,255,0.28); border-bottom:3px solid rgba(0,0,0,0.45);
+  border-radius:11px; background:linear-gradient(180deg, rgba(44,58,76,0.94), rgba(24,33,46,0.96)); color:#fff;
+  padding:7px 14px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
 }
-.back-btn:active{transform:translateY(1px);}
+.ov > .back-btn:active{transform:translateY(1px);}
+.tribe-shell{
+  width:min(620px, 92vw); display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+}
 .st-input{
   padding:12px 16px; border-radius:14px; border:2px solid rgba(253,224,71,0.45);
   background:rgba(15,23,42,0.75); color:#fff;
@@ -408,11 +416,11 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 .st-btn.big{font-size:19px; padding:12px 38px;}
 
 .tribe-row{
-  display:flex; flex-direction:row; gap:8px; justify-content:center; align-items:stretch;
-  flex-wrap:nowrap; flex-shrink:0; max-width:96vw; overflow-x:auto; padding:4px;
+  display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; width:100%;
+  flex-shrink:0; padding:2px 0;
 }
 .tribe-card{
-  flex:0 0 auto; min-width:94px; padding:8px 10px; border-radius:13px;
+  min-width:0; width:100%; padding:8px 6px; border-radius:13px;
   border:2px solid rgba(255,255,255,0.2); border-bottom:4px solid rgba(0,0,0,0.45);
   background:linear-gradient(180deg, rgba(51,65,85,0.85), rgba(30,41,59,0.92)); color:#fff;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
@@ -453,7 +461,7 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
   background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45);
   color:#fef3c7; font-size:11.5px;
 }
-.diff-row{display:flex; flex-shrink:0; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center;}
+.diff-row{display:flex; flex-shrink:0; gap:7px; justify-content:flex-start; flex-wrap:wrap; align-items:center; width:100%;}
 .row-lbl{font-size:12px; font-weight:700; color:#cbd5e1; margin-right:2px;}
 .diff-btn{
   flex:0 0 auto; border:2px solid rgba(255,255,255,0.22); border-bottom:3px solid rgba(0,0,0,0.45); border-radius:10px;
@@ -476,9 +484,11 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 @media (max-width: 960px), (max-height: 520px){
   .ov{gap:7px; padding:8px 12px; justify-content:safe center;}
   .st-btn.big{font-size:16px; padding:9px 28px; min-height:40px;}
-  .tribe-card{min-width:88px; padding:6px 8px; font-size:12px;}
-  .tribe-card .emoji{font-size:24px;}
-  .diff-btn{padding:5px 11px; font-size:12px;}
+  .tribe-shell{gap:6px;}
+  .tribe-row{gap:6px;}
+  .tribe-card{padding:5px 4px; font-size:11.5px;}
+  .tribe-card .emoji{font-size:22px;}
+  .diff-btn{padding:4px 10px; font-size:11.5px;}
   .stat-box{padding:2px 5px; font-size:10px; border-radius:6px;}
   .stat-gap{width:4px; flex:0 0 4px;}
   .icon-btn{min-width:34px; min-height:34px; font-size:15px; border-radius:8px; padding:0 5px;}
@@ -547,7 +557,8 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 <div id="msgBox"></div>
 <div id="qQueue"></div>
 <div id="layoutBar">
-  <span>🛠️ กำลังย้ายปุ่ม — ลากปุ่มที่ต้องการได้เลย</span>
+  <span>🛠️ ลากปุ่มที่ต้องการได้เลย</span>
+  <button id="btnResetLayout" style="background:rgba(255,255,255,0.22);color:#fff">↺ รีเซ็ต</button>
   <button id="btnSaveLayout">💾 บันทึก</button>
 </div>
 
@@ -590,41 +601,39 @@ button, .icon-btn, .tribe-card, .diff-btn, .st-btn, .cat-btn, #subBar button{tou
 
 <!-- STEP 3: TRIBE (+ RANDOM) + KING PORTRAIT DETAIL + DIFFICULTY + BOT COUNT -->
 <div class="ov" id="stTribe">
-  <div class="step-head">
-    <button type="button" class="back-btn" id="btnBackMode">⬅ ย้อนกลับ</button>
-    <div style="font-size:15px;font-weight:700" id="tribeModeTitle">เลือกเผ่าพันธุ์</div>
-  </div>
-  <div class="tribe-row" id="tribeRow">
-    <button type="button" class="tribe-card selected" data-tr="bear"><span class="emoji">🐻</span><span>หมี</span></button>
-    <button type="button" class="tribe-card" data-tr="wolf"><span class="emoji">🐺</span><span>หมาป่า</span></button>
-    <button type="button" class="tribe-card" data-tr="capybara"><span class="emoji">🦫</span><span>คาปิบารา</span></button>
-    <button type="button" class="tribe-card" data-tr="bird"><span class="emoji">🐦</span><span>นก</span></button>
-    <button type="button" class="tribe-card rnd" data-tr="random"><span class="emoji">🎲</span><span>สุ่มเผ่า</span></button>
-  </div>
-  <div id="tribeDetail"></div>
-  <div class="diff-row">
-    <span class="row-lbl">ระดับความยาก:</span>
-    <button type="button" class="diff-btn" data-d="0">ง่าย</button>
-    <button type="button" class="diff-btn selected" data-d="1">กลาง</button>
-    <button type="button" class="diff-btn" data-d="2">ยาก</button>
-  </div>
-  <div class="diff-row" id="botOptsRow">
-    <span class="row-lbl">จำนวนบอท:</span>
-    <button type="button" class="diff-btn bot-cnt" data-bc="1">🤖 1 บอท</button>
-    <button type="button" class="diff-btn bot-cnt selected" data-bc="2">🤖 2 บอท</button>
-    <button type="button" class="diff-btn bot-cnt" data-bc="3">🤖 3 บอท</button>
-    <button type="button" class="diff-btn bot-md selected" data-bm="ffa">⚔️ ตะลุมบอน (FFA)</button>
-    <button type="button" class="diff-btn bot-md" data-bm="coop">🤝 บอทรุมเรา</button>
+  <button type="button" class="back-btn" id="btnBackMode">⬅ ย้อนกลับ</button>
+  <div class="tribe-shell">
+    <div style="font-size:15px;font-weight:700;color:#fde68a" id="tribeModeTitle">เลือกเผ่าพันธุ์</div>
+    <div class="tribe-row" id="tribeRow">
+      <button type="button" class="tribe-card selected" data-tr="bear"><span class="emoji">🐻</span><span>หมี</span></button>
+      <button type="button" class="tribe-card" data-tr="wolf"><span class="emoji">🐺</span><span>หมาป่า</span></button>
+      <button type="button" class="tribe-card" data-tr="capybara"><span class="emoji">🦫</span><span>คาปิบารา</span></button>
+      <button type="button" class="tribe-card" data-tr="bird"><span class="emoji">🐦</span><span>นก</span></button>
+      <button type="button" class="tribe-card rnd" data-tr="random"><span class="emoji">🎲</span><span>สุ่มเผ่า</span></button>
+    </div>
+    <div id="tribeDetail"></div>
+    <div class="diff-row">
+      <span class="row-lbl">ระดับความยาก:</span>
+      <button type="button" class="diff-btn" data-d="0">ง่าย</button>
+      <button type="button" class="diff-btn selected" data-d="1">กลาง</button>
+      <button type="button" class="diff-btn" data-d="2">ยาก</button>
+    </div>
+    <div class="diff-row" id="botOptsRow">
+      <span class="row-lbl">จำนวนบอท:</span>
+      <button type="button" class="diff-btn bot-cnt" data-bc="1">🤖 1 บอท</button>
+      <button type="button" class="diff-btn bot-cnt selected" data-bc="2">🤖 2 บอท</button>
+      <button type="button" class="diff-btn bot-cnt" data-bc="3">🤖 3 บอท</button>
+      <button type="button" class="diff-btn bot-md selected" data-bm="ffa">⚔️ ตะลุมบอน (FFA)</button>
+      <button type="button" class="diff-btn bot-md" data-bm="coop">🤝 บอทรุมเรา</button>
+    </div>
   </div>
   <button type="button" id="btnToName" class="st-btn big orange">ถัดไป ➔</button>
 </div>
 
 <!-- STEP 4: PALACE NAME & START GAME! -->
 <div class="ov" id="stName">
-  <div class="step-head">
-    <button type="button" class="back-btn" id="btnBackTribe">⬅ ย้อนกลับ</button>
-    <div style="font-size:16px;font-weight:700;color:#fde68a">ตั้งชื่ออาณาจักรของคุณ</div>
-  </div>
+  <button type="button" class="back-btn" id="btnBackTribe">⬅ ย้อนกลับ</button>
+  <div style="font-size:17px;font-weight:700;color:#fde68a">ตั้งชื่ออาณาจักรของคุณ</div>
   <div class="summary-pill" id="matchSummary">⚔️ ตะลุมบอน • 🐻 เผ่าหมี • กลาง • 2 บอท</div>
   <input id="palaceName" class="st-input" maxlength="24" placeholder="ตั้งชื่อราชวังของคุณ">
   <button type="button" id="btnStartGame" class="st-btn big orange">🔥 เริ่มเกม!</button>
@@ -3211,12 +3220,16 @@ $('qYellowCard').onclick = () => { wakeHUD(); say('📜 เควสเหลื
 $('qRedCard').onclick = () => { wakeHUD(); say('⛩ เควสแดง: ปราบบอสผู้พิทักษ์หอไอเฟล 🐉 1 ตัว แล้วลากทหารไปแท่นบูชาเพื่ออัญเชิญเทพ!'); };
 
 function clampElToViewport(el) {
-  if (!el.style.left || !el.style.top || el.style.left === 'auto' || el.style.top === 'auto') return;
-  const w = el.offsetWidth || 64, h = el.offsetHeight || 44;
-  const l = parseFloat(el.style.left), t = parseFloat(el.style.top);
-  if (Number.isNaN(l) || Number.isNaN(t)) { el.style.left = ''; el.style.top = ''; return; }
-  el.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, l)) + 'px';
-  el.style.top = Math.max(4, Math.min(window.innerHeight - h - 4, t)) + 'px';
+  // ถ้าเผลอพลิกมือถือเป็นแนวตั้ง (กำลังขึ้นหน้าจอให้หมุนแนวนอน) ห้ามเขียนทับตำแหน่งปุ่ม!
+  if (window.innerHeight > window.innerWidth) return;
+  const rx = parseFloat(el.dataset.rx), ry = parseFloat(el.dataset.ry);
+  if (Number.isNaN(rx) || Number.isNaN(ry)) return;
+  const w = el.offsetWidth || 56, h = el.offsetHeight || 56;
+  const maxL = Math.max(8, window.innerWidth - w - 8);
+  const maxT = Math.max(8, window.innerHeight - h - 8);
+  el.style.right = 'auto'; el.style.bottom = 'auto';
+  el.style.left = Math.round(4 + Math.max(0, Math.min(1, rx)) * (maxL - 4)) + 'px';
+  el.style.top = Math.round(4 + Math.max(0, Math.min(1, ry)) * (maxT - 4)) + 'px';
 }
 
 // LAYOUT EDIT MODE
@@ -3234,27 +3247,37 @@ function saveEditMode() {
   document.querySelectorAll('.moveable').forEach(el => {
     const key = el.dataset.key;
     if (!key) return;
-    if (el.style.left && el.style.top && el.style.left !== 'auto' && el.style.top !== 'auto') {
+    const rx = parseFloat(el.dataset.rx), ry = parseFloat(el.dataset.ry);
+    if (!Number.isNaN(rx) && !Number.isNaN(ry)) {
       clampElToViewport(el);
-      safeSetLS('ak_pos_v5_' + key, JSON.stringify({ l: el.style.left, t: el.style.top }));
+      safeSetLS('ak_pos_v6_' + key, JSON.stringify({ rx, ry }));
     }
   });
   say('บันทึกและล็อกตำแหน่งปุ่มเรียบร้อยแล้ว');
 }
+function resetEditLayout() {
+  document.querySelectorAll('.moveable').forEach(el => {
+    const key = el.dataset.key;
+    delete el.dataset.rx; delete el.dataset.ry;
+    el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
+    try { localStorage.removeItem('ak_pos_v6_' + key); localStorage.removeItem('ak_pos_v5_' + key); } catch (e) {}
+  });
+  say('รีเซ็ตตำแหน่งปุ่มกลับค่าเริ่มต้นแล้ว');
+}
 $('mMove').onclick = () => { $('settingsMenu').classList.remove('open'); enterEditMode(); };
 $('btnSaveLayout').onclick = saveEditMode;
+$('btnResetLayout').onclick = resetEditLayout;
 
 function bindMovable(el, onTap) {
   const key = el.dataset.key;
+  // ล้างพิกัดพิกเซลแบบเก่า (v5) ที่เคยทำให้ปุ่มไหลมากองกลางจอตอนพลิกหน้าจอ
+  try { localStorage.removeItem('ak_pos_v5_' + key); } catch (e) {}
   try {
-    const saved = JSON.parse(safeGetLS('ak_pos_v5_' + key) || 'null');
-    if (saved && saved.l && saved.t) {
-      const l = parseFloat(saved.l), t = parseFloat(saved.t);
-      if (!Number.isNaN(l) && !Number.isNaN(t)) {
-        el.style.right = 'auto'; el.style.bottom = 'auto';
-        el.style.left = Math.max(4, Math.min(window.innerWidth - 70, l)) + 'px';
-        el.style.top = Math.max(4, Math.min(window.innerHeight - 50, t)) + 'px';
-      }
+    const saved = JSON.parse(safeGetLS('ak_pos_v6_' + key) || 'null');
+    if (saved && typeof saved.rx === 'number' && typeof saved.ry === 'number') {
+      el.dataset.rx = String(saved.rx);
+      el.dataset.ry = String(saved.ry);
+      clampElToViewport(el);
     }
   } catch (e) {}
   let sp = null;
@@ -3262,20 +3285,32 @@ function bindMovable(el, onTap) {
     if (EDIT_LAYOUT) {
       e.preventDefault(); e.stopPropagation();
       const rc = el.getBoundingClientRect();
-      sp = { x: e.clientX, y: e.clientY, l: rc.left, t: rc.top, moved: false };
+      sp = { id: e.pointerId, x: e.clientX, y: e.clientY, l: rc.left, t: rc.top, moved: false };
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
     }
   });
   el.addEventListener('pointermove', e => {
-    if (!sp || !EDIT_LAYOUT) return;
+    if (!sp || !EDIT_LAYOUT || e.pointerId !== sp.id) return;
+    e.preventDefault();
     const dx = e.clientX - sp.x, dy = e.clientY - sp.y;
-    if (Math.hypot(dx, dy) > 4) sp.moved = true;
+    if (Math.hypot(dx, dy) > 3) sp.moved = true;
+    const w = el.offsetWidth || 56, h = el.offsetHeight || 56;
+    const maxL = Math.max(8, window.innerWidth - w - 8);
+    const maxT = Math.max(8, window.innerHeight - h - 8);
+    const nl = Math.max(4, Math.min(maxL, sp.l + dx));
+    const nt = Math.max(4, Math.min(maxT, sp.t + dy));
     el.style.right = 'auto'; el.style.bottom = 'auto';
-    el.style.left = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, sp.l + dx)) + 'px';
-    el.style.top = Math.max(4, Math.min(window.innerHeight - el.offsetHeight - 4, sp.t + dy)) + 'px';
+    el.style.left = Math.round(nl) + 'px';
+    el.style.top = Math.round(nt) + 'px';
+    el.dataset.rx = String((nl - 4) / Math.max(1, maxL - 4));
+    el.dataset.ry = String((nt - 4) / Math.max(1, maxT - 4));
   });
-  el.addEventListener('pointerup', () => {
-    if (!EDIT_LAYOUT) onTap();
+  el.addEventListener('pointerup', e => {
+    if (EDIT_LAYOUT) {
+      try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+    } else {
+      onTap();
+    }
     sp = null;
   });
   el.addEventListener('pointercancel', () => { sp = null; });
@@ -4238,6 +4273,9 @@ function size() {
   document.querySelectorAll('.moveable').forEach(el => clampElToViewport(el));
 }
 addEventListener('resize', size);
+addEventListener('orientationchange', () => setTimeout(size, 120));
+document.addEventListener('fullscreenchange', () => setTimeout(size, 80));
+document.addEventListener('webkitfullscreenchange', () => setTimeout(size, 80));
 function wpt(cx, cy) { const r = cv.getBoundingClientRect(), z = Z(); return [cam.x + (cx - r.left) * dpr / z, cam.y + (cy - r.top) * dpr / z]; }
 function tap(cx, cy) {
   if (!S || S.over) return; const [x, y] = wpt(cx, cy);
